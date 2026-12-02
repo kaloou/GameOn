@@ -1,5 +1,7 @@
 ﻿using GameOn.Commande;
 using GameOn.Data;
+using GameOn.Models;
+using GameOn.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,7 +9,16 @@ using System.Text;
 namespace GameOn.ViewModels
 {
     // Une ligne du classement
-    public record LigneClassement(int Rank, string Initials, string Name, string Department, string BestTime, int Points);
+    public record LigneClassement(int Rank, string Initials, string Name, string Department, string BestTime, int Points)
+    {
+        public static LigneClassement From(PlayerScore p, int rank) => new(
+            rank,
+            $"{p.Employee.Firstname.FirstOrDefault()}{p.Employee.Lastname.FirstOrDefault()}".ToUpper(),
+            $"{p.Employee.Firstname} {p.Employee.Lastname}",
+            p.Employee.Department.Name,
+            p.BestTime.TotalHours >= 1 ? p.BestTime.ToString(@"h\:mm\:ss") : p.BestTime.ToString(@"m\:ss"),
+            p.Points);
+    }
 
     public class LeaderboardViewModel : BaseViewModel
     {
@@ -22,22 +33,16 @@ namespace GameOn.ViewModels
             ["All time"] = "depuis le début"
         };
 
-        // ponytail: données d'exemple de la maquette, à remplacer par les GameScore quand le calcul des scores existera
-        private static readonly List<LigneClassement> Sample = new()
+        // Libellé affiché -> difficulté des défis classés
+        private static readonly Dictionary<string, Difficulty> DifficultyByLabel = new()
         {
-            new(0, "ÉT", "Émilie Tremblay", "Développement", "8:34", 45),
-            new(0, "SC", "Sarah Côté", "Développement", "8:26", 28),
-            new(0, "JB", "Julien Bouchard", "Assurance qualité", "8:09", 24),
-            new(0, "NP", "Noémie Pelletier", "Analyse d'affaires", "10:18", 20),
-            new(0, "MA", "Marc-Antoine Gagnon", "Gestion de projet", "9:55", 6),
-            new(0, "OF", "Olivier Fortin", "Développement", "10:36", 6),
-            new(0, "CR", "Camille Roy", "Analyse d'applications", "13:07", 6),
-            new(0, "MM", "Mathieu Morin", "Analyse d'applications", "14:04", 3),
-            new(0, "LG", "Léa Gauthier", "Gestion de projet", "11:35", 1),
-            new(0, "SG", "Samuel Girard", "Développement", "13:11", 1),
-            new(0, "KL", "Kevin Lavoie", "Assurance qualité", "13:05", 0),
-            new(0, "AB", "Audrey Bélanger", "Analyse d'affaires", "18:01", 0),
+            ["Easy"] = Models.Difficulty.EASY,
+            ["Normal"] = Models.Difficulty.MEDIUM,
+            ["Hard"] = Models.Difficulty.HARD
         };
+
+        private readonly ScoreService scores;
+        private int loadVersion;
 
         public RelaisCommande BackCommand { get; }
 
@@ -52,43 +57,80 @@ namespace GameOn.ViewModels
         public string Game
         {
             get => game;
-            set { game = value ?? game; OnAllPropertiesChanged(); }
+            set { game = value ?? game; OnAllPropertiesChanged(); _ = LoadAsync(); }
         }
 
         private string department = AllDepartments;
         public string Department
         {
             get => department;
-            set { department = value ?? department; OnAllPropertiesChanged(); }
+            set { department = value ?? department; OnAllPropertiesChanged(); _ = LoadAsync(); }
         }
 
         private string difficulty = "Hard";
         public string Difficulty
         {
             get => difficulty;
-            set { difficulty = value ?? difficulty; OnAllPropertiesChanged(); }
+            set { difficulty = value ?? difficulty; OnAllPropertiesChanged(); _ = LoadAsync(); }
         }
 
         private string period = "Last week";
         public string Period
         {
             get => period;
-            set { period = value ?? period; OnAllPropertiesChanged(); }
+            set { period = value ?? period; OnAllPropertiesChanged(); _ = LoadAsync(); }
         }
 
         // Ex. : "Sudoku · Hard · la semaine dernière"
         public string Subtitle => $"{Game} · {Difficulty} · {Periods[Period]}";
 
-        // Classement filtré, rangs recalculés
-        // ponytail: seul le département filtre les données d'exemple ; jeu, difficulté et période filtreront les vrais scores
-        public List<LigneClassement> Rows =>
-            Sample.Where(l => Department == AllDepartments || l.Department == Department)
-                   .Select((l, i) => l with { Rank = i + 1 })
-                   .ToList();
-
-        public LeaderboardViewModel(Action back)
+        private List<LigneClassement> rows = new();
+        public List<LigneClassement> Rows
         {
+            get => rows;
+            private set { rows = value; OnPropertyChanged(); }
+        }
+
+        public LeaderboardViewModel(ScoreService scores, Action back)
+        {
+            this.scores = scores;
             BackCommand = new RelaisCommande(back);
+        }
+
+        // Clôture les jours passés puis charge le classement selon les filtres
+        public async Task LoadAsync()
+        {
+            int version = ++loadVersion;
+            DateTime today = DateTime.Today;
+            DateTime monday = LeaderboardService.WeekStart(today);
+
+            (DateTime? from, DateTime to) = Period switch
+            {
+                "Today" => (today, today),
+                "This week" => (monday, today),
+                "Last week" => (monday.AddDays(-7), monday.AddDays(-1)),
+                _ => ((DateTime?)null, today)
+            };
+
+            try
+            {
+                await scores.FinalizePastDaysAsync();
+                List<PlayerScore> ranking = await scores.GetLeaderboardAsync(
+                    SeedData.SudokuGameId, DifficultyByLabel[Difficulty], from, to);
+                if (version != loadVersion) return;
+
+                // Points gagnés contre toute l'entreprise ; le rang est recalculé dans le département filtré
+                // ponytail: le filtre "Jeu" ne propose que le Sudoku pour l'instant
+                Rows = ranking
+                    .Where(p => Department == AllDepartments || p.Employee.Department.Name == Department)
+                    .Select((p, i) => LigneClassement.From(p, i + 1))
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Erreur dans le chargement du classement : {ex.Message}");
+                Rows = new();
+            }
         }
 
     }
