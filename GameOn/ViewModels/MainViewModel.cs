@@ -15,6 +15,7 @@ namespace GameOn.ViewModels
 
         private readonly AuthService _auth = new AuthService();
         private readonly GameSessionService _sessions = new GameSessionService();
+        private readonly LeaderboardService _leaderboard = new LeaderboardService();
 
         private readonly IDailyChallengeProvider _challenges = new DailyChallengeService();
 
@@ -53,6 +54,11 @@ namespace GameOn.ViewModels
 
                     _currentViewModel = value;
                     OnPropertyChanged();
+
+                    if (value is HomeViewModel home)
+                    {
+                        _ = home.RefreshAsync();
+                    }
                 }
             }
         }
@@ -82,9 +88,10 @@ namespace GameOn.ViewModels
                         registrationSucceeded: () => CurrentViewModel = HomeVM);
 
             HomeVM = new HomeViewModel(
-                viewGames: () => CurrentViewModel = GameVM,
-                play: StartSudoku,
-                viewLeaderboard: () => CurrentViewModel = LeaderboardVM);
+                        viewGames: () => CurrentViewModel = GameVM,
+                        play: StartSudoku,
+                        viewLeaderboard: () => CurrentViewModel = LeaderboardVM,
+                        leaderboard: _leaderboard);
 
 
             GameVM = new GameViewModel(
