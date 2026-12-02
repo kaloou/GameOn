@@ -44,5 +44,21 @@ namespace GameOn.Services
                 return existant;
             }
         }
+
+        // Génère en arrière-plan, les défis manquants d'aujourd'hui et de demain
+        public async Task GenerateMissingDailyChallengesAsync(DateTime date)
+        {
+            date = date.Date;
+
+            foreach (Difficulty difficulty in Enum.GetValues<Difficulty>())
+            {
+                DailyChallenge? defi = await TrouverAsync(date, difficulty);
+
+                if (defi == null)
+                {
+                    await GenererAsync(date, difficulty);
+                }
+            }
+        }
     }
 }

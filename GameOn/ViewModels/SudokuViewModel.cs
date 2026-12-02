@@ -321,6 +321,9 @@ namespace GameOn.ViewModels
                         StartTimer();
                     }
 
+                    // Préparation des défis manquants d'aujourd'hui et de demain
+                    _ = PrepareDailyChallengesAsync(DateTime.Today);
+
                     return;
                 }
 
@@ -337,6 +340,9 @@ namespace GameOn.ViewModels
                 startedAt = newSession.StartedAt;
 
                 StartTimer();
+
+                // Préparation des défis manquants d'aujourd'hui et de demain
+                _ = PrepareDailyChallengesAsync(DateTime.Today);
 
                 // Enregistre les coups joués pendant la création de la partie
                 _ = SaveGameAsync();
@@ -515,5 +521,26 @@ namespace GameOn.ViewModels
             }
         }
 
+        // Génération en arrière-plan des défis manqaunts d'aujourd'hui et de demain
+        private async Task PrepareDailyChallengesAsync(DateTime date)
+        {
+            try
+            {
+                await challenges.GenerateMissingDailyChallengesAsync(date);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Erreur dans la génération des défis du jour : {ex.Message}");
+            }
+
+            try
+            {
+                await challenges.GenerateMissingDailyChallengesAsync(date.AddDays(1));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Erreur dans la génération des défis de demain : {ex.Message}");
+            }
+        }
     }
 }

@@ -8,5 +8,8 @@ namespace GameOn.Services
     {
         // Défi du jour pour cette difficulté (EASY, MEDIUM ou HARD), créé s'il n'existe pas
         Task<DailyChallenge> ObtenirDefiDuJourAsync(Difficulty difficulty);
+
+        // Génération des défis manquants pour une date donnée
+        Task GenerateMissingDailyChallengesAsync(DateTime date);
     }
 }
