@@ -1,0 +1,148 @@
+﻿<UserControl x:Class="GameOn.Views.HallOfFameView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:GameOn.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:HallOfFameViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="1440"
+             Background="#0E202C"
+             UseLayoutRounding="True">
+
+    <!-- Maquette : page Hall of Fame, même largeur de contenu que le Leaderboard -->
+    <UserControl.Resources>
+        <!-- Couronne (même dessin que le bouton Hall of Fame du Leaderboard) -->
+        <Geometry x:Key="Couronne">M5,16 L3,5 L8.5,10 L12,4 L15.5,10 L21,5 L19,16 Z M5,18 H19 V19 C19,19.6 18.6,20 18,20 H6 C5.4,20 5,19.6 5,19 Z</Geometry>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Width="936" HorizontalAlignment="Center" Margin="0,0,0,89">
+
+            <!-- ===== En-tête ===== -->
+            <Grid Margin="0,55,0,32">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Border Width="66" Height="66" CornerRadius="14" Background="#212B2D" BorderBrush="#574D2E" BorderThickness="1"
+                            VerticalAlignment="Top">
+                        <Path Data="{StaticResource Couronne}" Fill="#FCC465" Stretch="Uniform" Width="28" Height="26"/>
+                    </Border>
+                    <StackPanel Margin="20,0,0,0">
+                        <TextBlock Text="Hall of Fame" FontFamily="{StaticResource PoliceTitre}" FontSize="44" FontWeight="ExtraBold"
+                                   Foreground="#EBF5FF"/>
+                        <TextBlock Text="Le champion de chaque département, classé par points cumulés." FontFamily="{StaticResource Police}"
+                                   FontSize="16" Foreground="#A9BBC9" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <ComboBox Style="{StaticResource Liste}" Width="250" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,0,0"
+                          ItemsSource="{Binding Companies}" SelectedItem="{Binding Company}"/>
+            </Grid>
+
+            <!-- ===== Champions ===== -->
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="Carte" Height="98" Margin="0,0,0,12" Background="#192A3A" BorderBrush="#283949"
+                                BorderThickness="1" CornerRadius="12">
+                            <Grid>
+                                <TextBlock x:Name="Rang" Text="{Binding Rank}" FontFamily="{StaticResource PoliceTitre}" FontSize="22"
+                                           FontWeight="ExtraBold" Foreground="#8FA3B5"
+                                           HorizontalAlignment="Left" VerticalAlignment="Center" Margin="26,0,0,0"/>
+
+                                <!-- Couronne : or / argent / bronze pour le podium -->
+                                <Border x:Name="Medaille" Width="60" Height="60" CornerRadius="30" Background="#243649"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center" Margin="82,0,0,0">
+                                    <Path x:Name="CouronneRang" Data="{StaticResource Couronne}" Fill="#A9BACA" Stretch="Uniform"
+                                          Width="20" Height="18"/>
+                                </Border>
+
+                                <StackPanel Margin="158,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="Departement" Text="{Binding DepartmentLabel}" FontFamily="{StaticResource Police}"
+                                               FontSize="13" FontWeight="Bold" Foreground="#A5B8C9"/>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <Border x:Name="Avatar" Width="28" Height="28" CornerRadius="14" Background="#2D4F6B">
+                                            <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource Police}" FontSize="11"
+                                                       FontWeight="Bold" Foreground="#F2FBFF"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" FontFamily="{StaticResource Police}" FontSize="18" FontWeight="Bold"
+                                                   Foreground="#F5FAFE" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <!-- Immeuble -->
+                                        <Path Data="M2,15 V2 H10 V15 M10,6 H14 V15 M1,15 H15 M5,5 H7 M5,8 H7 M5,11 H7" Stroke="#A7B8CA"
+                                              StrokeThickness="1.3" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Company}" FontFamily="{StaticResource Police}" FontSize="14"
+                                                   Foreground="#A7B8CA" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,26,0">
+                                    <TextBlock Text="{Binding Points}" FontFamily="{StaticResource PoliceTitre}" FontSize="30"
+                                               FontWeight="ExtraBold" Foreground="#F5FAFE" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="points" FontFamily="{StaticResource Police}" FontSize="13" Foreground="#A7B8CA"
+                                               HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <DataTemplate.Triggers>
+                            <!-- 1er : carte dorée -->
+                            <DataTrigger Binding="{Binding Rank}" Value="1">
+                                <Setter TargetName="Carte" Property="Background" Value="#1D2D33"/>
+                                <Setter TargetName="Carte" Property="BorderBrush" Value="#B8913A"/>
+                                <Setter TargetName="Carte" Property="BorderThickness" Value="1,2,1,1"/>
+                                <Setter TargetName="Rang" Property="Foreground" Value="#F5B73C"/>
+                                <Setter TargetName="Medaille" Property="Background" Value="#4A4530"/>
+                                <Setter TargetName="CouronneRang" Property="Fill" Value="#F5B73C"/>
+                                <Setter TargetName="Departement" Property="Foreground" Value="#F5B73C"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Rank}" Value="2">
+                                <Setter TargetName="Rang" Property="Foreground" Value="#C3D0D9"/>
+                                <Setter TargetName="Medaille" Property="Background" Value="#34414D"/>
+                                <Setter TargetName="CouronneRang" Property="Fill" Value="#C3D0D9"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Rank}" Value="3">
+                                <Setter TargetName="Rang" Property="Foreground" Value="#D79A6E"/>
+                                <Setter TargetName="Medaille" Property="Background" Value="#3E3536"/>
+                                <Setter TargetName="CouronneRang" Property="Fill" Value="#D79A6E"/>
+                            </DataTrigger>
+
+                            <!-- Avatar : mêmes couleurs par département que le Leaderboard -->
+                            <DataTrigger Binding="{Binding Department}" Value="Assurance qualité">
+                                <Setter TargetName="Avatar" Property="Background" Value="#44486E"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Department}" Value="Analyse d'affaires">
+                                <Setter TargetName="Avatar" Property="Background" Value="#2F5A56"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Department}" Value="Gestion de projet">
+                                <Setter TargetName="Avatar" Property="Background" Value="#5F4D33"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Department}" Value="Analyse d'applications">
+                                <Setter TargetName="Avatar" Property="Background" Value="#56446A"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Aucun point enregistré pour l'instant -->
+            <TextBlock Text="Aucun champion pour l'instant : les points arrivent à la clôture de chaque journée."
+                       FontFamily="{StaticResource Police}" FontSize="15" Foreground="#A9BBC9" HorizontalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Rows.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

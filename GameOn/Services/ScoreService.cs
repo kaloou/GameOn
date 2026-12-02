@@ -8,6 +8,9 @@ namespace GameOn.Services
     // Score d'un joueur sur une période : points cumulés et meilleur temps
     public record PlayerScore(Employee Employee, int Points, TimeSpan BestTime);
 
+    // Champion d'un département d'une compagnie : son total de points depuis le début
+    public record Champion(string Firstname, string Lastname, string Department, string Company, int Points);
+
     // Points du sujet : 10 / 6 / 3 / 1 pour les 4 plus rapides de chaque défi du jour (classé, pas casual).
     // Chaque compagnie a sa propre compétition : le classement se fait entre employés d'une même compagnie.
     public class ScoreService
@@ -74,6 +77,39 @@ namespace GameOn.Services
                 // Un autre joueur a fait le calcul en même temps : l'index unique sur GameSessionId
                 // refuse les doublons, ses scores sont déjà en base
             }
+        }
+
+        // Hall of Fame : le joueur avec le plus de points (enregistrés, toutes difficultés, depuis le début)
+        // dans chaque département de chaque compagnie, du plus grand total au plus petit
+        public async Task<List<Champion>> GetHallOfFameAsync(int gameId)
+        {
+            using var context = new AppDbContext();
+
+            var totals = await context.GameScores
+                .Where(s => s.GameId == gameId)
+                .GroupBy(s => new
+                {
+                    s.EmployeeId,
+                    s.Employee.Firstname,
+                    s.Employee.Lastname,
+                    s.Employee.DepartmentId,
+                    Department = s.Employee.Department.Name,
+                    s.Employee.Department.CompanyId
+                })
+                .Select(g => new { g.Key, Points = g.Sum(s => s.Points) })
+                .Where(t => t.Points > 0)
+                .ToListAsync();
+
+            // Department n'a pas de navigation vers Company en base : les noms sont lus à part
+            Dictionary<int, string> companies = await context.Companies.ToDictionaryAsync(c => c.CompanyId, c => c.Name);
+
+            // Égalité dans un département : départagée par le nom de famille
+            return totals
+                .GroupBy(t => t.Key.DepartmentId)
+                .Select(d => d.OrderByDescending(t => t.Points).ThenBy(t => t.Key.Lastname).First())
+                .OrderByDescending(t => t.Points)
+                .Select(t => new Champion(t.Key.Firstname, t.Key.Lastname, t.Key.Department, companies[t.Key.CompanyId], t.Points))
+                .ToList();
         }
 
         // Classement d'une compagnie pour un jeu et une difficulté entre deux dates (from null = depuis le début).

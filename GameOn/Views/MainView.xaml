@@ -30,6 +30,9 @@
         <DataTemplate DataType="{x:Type vm:LeaderboardViewModel}">
             <local:LeaderboardView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HallOfFameViewModel}">
+            <local:HallOfFameView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:SudokuViewModel}">
             <local:SudokuView/>
         </DataTemplate>
@@ -67,7 +70,7 @@
                         Command="{Binding LeaderboardCommand}" Content="Leaderboard"/>
 
                 <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}"
-                        Content="Hall of Fame" IsEnabled="False" Foreground="Gray"/>
+                        Command="{Binding HallOfFameCommand}" Content="Hall of Fame"/>
 
                 <!-- Déconnecté : bouton Login -->
                 <Button DockPanel.Dock="Right" Command="{Binding LoginCommand}"

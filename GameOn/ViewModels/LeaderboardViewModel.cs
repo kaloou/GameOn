@@ -47,6 +47,7 @@ namespace GameOn.ViewModels
         private int loadVersion;
 
         public RelaisCommande BackCommand { get; }
+        public RelaisCommande HallOfFameCommand { get; }
 
         // ===== Filtres =====
         // (null : un Ctrl+clic peut désélectionner un choix, on garde alors le filtre actuel)
@@ -99,12 +100,13 @@ namespace GameOn.ViewModels
             private set { rows = value; OnPropertyChanged(); }
         }
 
-        public LeaderboardViewModel(ScoreService scores, LeaderboardService leaderboard, SessionService session, Action back)
+        public LeaderboardViewModel(ScoreService scores, LeaderboardService leaderboard, SessionService session, Action back, Action hallOfFame)
         {
             this.scores = scores;
             this.leaderboard = leaderboard;
             this.session = session;
             BackCommand = new RelaisCommande(back);
+            HallOfFameCommand = new RelaisCommande(hallOfFame);
         }
 
         // À l'ouverture de la page : départements de la compagnie du joueur, puis classement
