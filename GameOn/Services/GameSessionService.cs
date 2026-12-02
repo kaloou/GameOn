@@ -39,7 +39,8 @@ namespace GameOn.Services
 
             using var context = new AppDbContext();
             int affectedRows = await context.GameSessions
-                .Where(s => s.SessionId == sessionId && s.Status == Status.STARTED)
+                .Where(s => s.SessionId == sessionId && s.Status == Status.STARTED
+                         && s.DailyChallenge!.Date == DateTime.Today) // 24 h pour finir : après minuit, la partie ne compte plus
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(x => x.GameData, gameData)
                     .SetProperty(x => x.Status, Status.COMPLETED)
