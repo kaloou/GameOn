@@ -116,8 +116,9 @@ namespace GameOn.Data
                         games.Add(session);
                     }
 
-                    // Même classement que la clôture des vrais jours (10, 6, 3, 1)
-                    foreach (var (session, points) in ScoreService.Rank(games))
+                    // Même classement que la clôture des vrais jours : 10, 6, 3, 1 dans chaque compagnie
+                    // (la compagnie se reconnaît au domaine du courriel)
+                    foreach (var (session, points) in games.GroupBy(g => g.Employee.Email.Split('@')[1]).SelectMany(ScoreService.Rank))
                     {
                         context.GameScores.Add(new GameScore(0, ISOWeek.GetWeekOfYear(day), day, points)
                         {

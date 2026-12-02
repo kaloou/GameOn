@@ -1,4 +1,4 @@
-using GameOn.Data;
+﻿using GameOn.Data;
 using GameOn.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
@@ -8,12 +8,13 @@ namespace GameOn.Services
     // Score d'un joueur sur une période : points cumulés et meilleur temps
     public record PlayerScore(Employee Employee, int Points, TimeSpan BestTime);
 
-    // Points du sujet : 10 / 6 / 3 / 1 pour les 4 plus rapides de chaque défi du jour (classé, pas casual)
+    // Points du sujet : 10 / 6 / 3 / 1 pour les 4 plus rapides de chaque défi du jour (classé, pas casual).
+    // Chaque compagnie a sa propre compétition : le classement se fait entre employés d'une même compagnie.
     public class ScoreService
     {
         private static readonly int[] PointsByRank = { 10, 6, 3, 1 };
 
-        // Classe les parties terminées d'un même défi par temps de résolution
+        // Classe les parties terminées d'un même défi (et d'une même compagnie) par temps de résolution
         // (égalité : la première terminée passe devant) et donne les points de chacune
         public static List<(GameSession Session, int Points)> Rank(IEnumerable<GameSession> sessions) =>
             sessions.OrderBy(s => s.CompletedAt!.Value - s.StartedAt)
@@ -37,6 +38,7 @@ namespace GameOn.Services
             // 2. Parties terminées des défis classés passés, dont le défi n'a encore aucun score
             List<GameSession> toScore = await context.GameSessions
                 .Include(s => s.DailyChallenge)
+                .Include(s => s.Employee).ThenInclude(e => e.Department)
                 .Where(s => s.Status == Status.COMPLETED
                          && s.DailyChallenge!.Date < DateTime.Today
                          && (s.DailyChallenge.Difficulty == Difficulty.EASY
@@ -48,7 +50,7 @@ namespace GameOn.Services
             if (toScore.Count == 0) return;
 
             // Une ligne par partie terminée (0 point au-delà du 4e) : tous les résultats sont conservés
-            foreach (var challengeSessions in toScore.GroupBy(s => s.DailyChallengeId))
+            foreach (var challengeSessions in toScore.GroupBy(s => (s.DailyChallengeId, s.Employee.Department.CompanyId)))
             {
                 DateTime date = challengeSessions.First().DailyChallenge!.Date;
 
@@ -74,11 +76,12 @@ namespace GameOn.Services
             }
         }
 
-        // Classement d'un jeu et d'une difficulté entre deux dates (from null = depuis le début).
-        // Jours passés : points enregistrés dans GameScore. Aujourd'hui : points calculés en direct.
+        // Classement d'une compagnie pour un jeu et une difficulté entre deux dates (from null = depuis le début).
+        // Seuls les points enregistrés dans GameScore comptent, sauf live = true (période "Today") :
+        // les parties pas encore clôturées reçoivent alors des points provisoires calculés en direct.
         // ponytail: charge toutes les parties de la période en mémoire, suffisant pour une soixantaine d'employés ;
         // passer à un GroupBy SQL si "All time" devient lent
-        public async Task<List<PlayerScore>> GetLeaderboardAsync(int gameId, Difficulty difficulty, DateTime? from, DateTime to)
+        public async Task<List<PlayerScore>> GetLeaderboardAsync(int companyId, int gameId, Difficulty difficulty, DateTime? from, DateTime to, bool live)
         {
             using var context = new AppDbContext();
             List<GameSession> sessions = await context.GameSessions
@@ -86,13 +89,15 @@ namespace GameOn.Services
                 .Include(s => s.Employee).ThenInclude(e => e.Department)
                 .Include(s => s.GameScore)
                 .Where(s => s.GameId == gameId
+                         && s.Employee.Department.CompanyId == companyId
                          && s.Status == Status.COMPLETED
+                         && (live || s.GameScore != null)
                          && s.DailyChallenge!.Difficulty == difficulty
                          && (from == null || s.DailyChallenge.Date >= from)
                          && s.DailyChallenge.Date <= to)
                 .ToListAsync();
 
-            // Points en direct pour les défis pas encore clôturés (ceux d'aujourd'hui)
+            // Points provisoires pour les défis pas encore clôturés (ceux d'aujourd'hui)
             var livePoints = sessions.Where(s => s.GameScore == null)
                                      .GroupBy(s => s.DailyChallengeId)
                                      .SelectMany(Rank)

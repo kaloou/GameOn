@@ -74,7 +74,7 @@ namespace GameOn.Services
 
             var employee = new Employee(0, email, firstName.Trim(), lastName.Trim(), hash, Role.EMPLOYEE)
             {
-                DepartmentId = departmentId
+                Department = company.Departments.First(d => d.DepartmentId == departmentId)
             };
 
             context.Employees.Add(employee);
