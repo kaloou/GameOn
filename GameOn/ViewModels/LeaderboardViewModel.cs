@@ -7,14 +7,14 @@ using System.Text;
 namespace GameOn.ViewModels
 {
     // Une ligne du classement
-    public record LigneClassement(int Rang, string Initiales, string Nom, string Departement, string Meilleur, int Points);
+    public record LigneClassement(int Rank, string Initials, string Name, string Department, string BestTime, int Points);
 
     public class LeaderboardViewModel : BaseViewModel
     {
-        private const string TousLesDepartements = "Tous les départements";
+        private const string AllDepartments = "Tous les départements";
 
         // Libellé affiché -> texte du sous-titre
-        private static readonly Dictionary<string, string> Periodes = new()
+        private static readonly Dictionary<string, string> Periods = new()
         {
             ["Today"] = "aujourd'hui",
             ["This week"] = "cette semaine",
@@ -23,7 +23,7 @@ namespace GameOn.ViewModels
         };
 
         // ponytail: données d'exemple de la maquette, à remplacer par les GameScore quand le calcul des scores existera
-        private static readonly List<LigneClassement> Exemple = new()
+        private static readonly List<LigneClassement> Sample = new()
         {
             new(0, "ÉT", "Émilie Tremblay", "Développement", "8:34", 45),
             new(0, "SC", "Sarah Côté", "Développement", "8:26", 28),
@@ -39,56 +39,56 @@ namespace GameOn.ViewModels
             new(0, "AB", "Audrey Bélanger", "Analyse d'affaires", "18:01", 0),
         };
 
-        public RelaisCommande RetourCommande { get; }
+        public RelaisCommande BackCommand { get; }
 
         // ===== Filtres =====
         // (value ?? ancien : un Ctrl+clic peut désélectionner un choix, on garde alors le filtre actuel)
-        public List<string> Jeux { get; } = new() { "Sudoku" };
-        public List<string> Departements { get; } = new List<string> { TousLesDepartements }.Concat(SeedData.NomsDepartements).ToList();
-        public List<string> Difficultes { get; } = new() { "Easy", "Normal", "Hard" };
-        public List<string> PeriodesAffichees { get; } = Periodes.Keys.ToList();
+        public List<string> Games { get; } = new() { "Sudoku" };
+        public List<string> Departments { get; } = new List<string> { AllDepartments }.Concat(SeedData.DepartmentNames).ToList();
+        public List<string> Difficulties { get; } = new() { "Easy", "Normal", "Hard" };
+        public List<string> DisplayedPeriods { get; } = Periods.Keys.ToList();
 
-        private string jeu = "Sudoku";
-        public string Jeu
+        private string game = "Sudoku";
+        public string Game
         {
-            get => jeu;
-            set { jeu = value ?? jeu; OnAllPropertiesChanged(); }
+            get => game;
+            set { game = value ?? game; OnAllPropertiesChanged(); }
         }
 
-        private string departement = TousLesDepartements;
-        public string Departement
+        private string department = AllDepartments;
+        public string Department
         {
-            get => departement;
-            set { departement = value ?? departement; OnAllPropertiesChanged(); }
+            get => department;
+            set { department = value ?? department; OnAllPropertiesChanged(); }
         }
 
-        private string difficulte = "Hard";
-        public string Difficulte
+        private string difficulty = "Hard";
+        public string Difficulty
         {
-            get => difficulte;
-            set { difficulte = value ?? difficulte; OnAllPropertiesChanged(); }
+            get => difficulty;
+            set { difficulty = value ?? difficulty; OnAllPropertiesChanged(); }
         }
 
-        private string periode = "Last week";
-        public string Periode
+        private string period = "Last week";
+        public string Period
         {
-            get => periode;
-            set { periode = value ?? periode; OnAllPropertiesChanged(); }
+            get => period;
+            set { period = value ?? period; OnAllPropertiesChanged(); }
         }
 
         // Ex. : "Sudoku · Hard · la semaine dernière"
-        public string SousTitre => $"{Jeu} · {Difficulte} · {Periodes[Periode]}";
+        public string Subtitle => $"{Game} · {Difficulty} · {Periods[Period]}";
 
         // Classement filtré, rangs recalculés
         // ponytail: seul le département filtre les données d'exemple ; jeu, difficulté et période filtreront les vrais scores
-        public List<LigneClassement> Lignes =>
-            Exemple.Where(l => Departement == TousLesDepartements || l.Departement == Departement)
-                   .Select((l, i) => l with { Rang = i + 1 })
+        public List<LigneClassement> Rows =>
+            Sample.Where(l => Department == AllDepartments || l.Department == Department)
+                   .Select((l, i) => l with { Rank = i + 1 })
                    .ToList();
 
-        public LeaderboardViewModel(Action retour)
+        public LeaderboardViewModel(Action back)
         {
-            RetourCommande = new RelaisCommande(retour);
+            BackCommand = new RelaisCommande(back);
         }
 
     }

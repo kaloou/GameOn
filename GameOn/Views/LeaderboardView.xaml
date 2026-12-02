@@ -249,7 +249,7 @@
                     </Grid>
                 </StackPanel>
 
-                <TextBlock Text="{Binding SousTitre}" FontFamily="{StaticResource Police}" FontSize="16"
+                <TextBlock Text="{Binding Subtitle}" FontFamily="{StaticResource Police}" FontSize="16"
                            Foreground="#A9BBC9" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,109,0,0"/>
 
                 <!-- Pas encore de page Hall of Fame : bouton désactivé (grisé) -->
@@ -268,15 +268,15 @@
             <!-- ===== Filtres ===== -->
             <StackPanel Orientation="Horizontal" Height="50">
                 <ComboBox Style="{StaticResource Liste}" Width="194" Margin="0,0,12,0"
-                          ItemsSource="{Binding Jeux}" SelectedItem="{Binding Jeu}"/>
+                          ItemsSource="{Binding Games}" SelectedItem="{Binding Game}"/>
                 <ComboBox Style="{StaticResource Liste}" Width="207" Margin="0,0,13,0"
-                          ItemsSource="{Binding Departements}" SelectedItem="{Binding Departement}"/>
+                          ItemsSource="{Binding Departments}" SelectedItem="{Binding Department}"/>
                 <ListBox Style="{StaticResource Segments}" ItemContainerStyle="{StaticResource SegmentDifficulte}"
-                         ItemsSource="{Binding Difficultes}" SelectedItem="{Binding Difficulte}"/>
+                         ItemsSource="{Binding Difficulties}" SelectedItem="{Binding Difficulty}"/>
             </StackPanel>
 
             <ListBox Style="{StaticResource Segments}" Margin="0,12,0,0"
-                     ItemsSource="{Binding PeriodesAffichees}" SelectedItem="{Binding Periode}"/>
+                     ItemsSource="{Binding DisplayedPeriods}" SelectedItem="{Binding Period}"/>
 
             <!-- ===== Tableau ===== -->
             <Border Margin="0,24,0,0" Background="#192A3A" BorderBrush="#283949" BorderThickness="1" CornerRadius="12">
@@ -290,7 +290,7 @@
                         </Grid>
                     </Border>
 
-                    <ItemsControl ItemsSource="{Binding Lignes}">
+                    <ItemsControl ItemsSource="{Binding Rows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="#233648" BorderThickness="0,1,0,0">
@@ -298,7 +298,7 @@
                                         <!-- Rang : pastille or / argent / bronze pour le podium -->
                                         <Border x:Name="Pastille" Width="30" Height="30" CornerRadius="15" Background="Transparent"
                                                 HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0">
-                                            <TextBlock x:Name="Rang" Text="{Binding Rang}" FontFamily="{StaticResource Police}" FontSize="14.5"
+                                            <TextBlock x:Name="Rank" Text="{Binding Rank}" FontFamily="{StaticResource Police}" FontSize="14.5"
                                                        FontWeight="Bold" Foreground="#A5B8C7"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
@@ -306,17 +306,17 @@
                                         <!-- Avatar : couleur selon le département -->
                                         <Border x:Name="Avatar" Width="36" Height="36" CornerRadius="18" Background="#2D4F6B"
                                                 HorizontalAlignment="Left" VerticalAlignment="Center" Margin="92,0,0,0">
-                                            <TextBlock Text="{Binding Initiales}" FontFamily="{StaticResource Police}" FontSize="14"
+                                            <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource Police}" FontSize="14"
                                                        FontWeight="Bold" Foreground="#F2FBFF"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
 
-                                        <TextBlock Text="{Binding Nom}" FontFamily="{StaticResource Police}" FontSize="15" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding Name}" FontFamily="{StaticResource Police}" FontSize="15" FontWeight="SemiBold"
                                                    Foreground="#F5FAFE" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="141,14,0,0"/>
-                                        <TextBlock Text="{Binding Departement}" FontFamily="{StaticResource Police}" FontSize="12"
+                                        <TextBlock Text="{Binding Department}" FontFamily="{StaticResource Police}" FontSize="12"
                                                    Foreground="#A7B8CA" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="141,32,0,0"/>
 
-                                        <TextBlock Text="{Binding Meilleur}" FontFamily="{StaticResource Police}" FontSize="15"
+                                        <TextBlock Text="{Binding BestTime}" FontFamily="{StaticResource Police}" FontSize="15"
                                                    Foreground="#CDDEF0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,124,0"/>
                                         <TextBlock Text="{Binding Points}" FontFamily="{StaticResource Police}" FontSize="17" FontWeight="Bold"
                                                    Foreground="#F5FAFE" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,21,20,0"/>
@@ -324,29 +324,29 @@
                                 </Border>
 
                                 <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding Rang}" Value="1">
+                                    <DataTrigger Binding="{Binding Rank}" Value="1">
                                         <Setter TargetName="Pastille" Property="Background" Value="#F5B73C"/>
-                                        <Setter TargetName="Rang" Property="Foreground" Value="#0B1A1F"/>
+                                        <Setter TargetName="Rank" Property="Foreground" Value="#0B1A1F"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding Rang}" Value="2">
+                                    <DataTrigger Binding="{Binding Rank}" Value="2">
                                         <Setter TargetName="Pastille" Property="Background" Value="#C3D0D9"/>
-                                        <Setter TargetName="Rang" Property="Foreground" Value="#0B1A1F"/>
+                                        <Setter TargetName="Rank" Property="Foreground" Value="#0B1A1F"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding Rang}" Value="3">
+                                    <DataTrigger Binding="{Binding Rank}" Value="3">
                                         <Setter TargetName="Pastille" Property="Background" Value="#D79A6E"/>
-                                        <Setter TargetName="Rang" Property="Foreground" Value="#0B1A1F"/>
+                                        <Setter TargetName="Rank" Property="Foreground" Value="#0B1A1F"/>
                                     </DataTrigger>
 
-                                    <DataTrigger Binding="{Binding Departement}" Value="Assurance qualité">
+                                    <DataTrigger Binding="{Binding Department}" Value="Assurance qualité">
                                         <Setter TargetName="Avatar" Property="Background" Value="#44486E"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding Departement}" Value="Analyse d'affaires">
+                                    <DataTrigger Binding="{Binding Department}" Value="Analyse d'affaires">
                                         <Setter TargetName="Avatar" Property="Background" Value="#2F5A56"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding Departement}" Value="Gestion de projet">
+                                    <DataTrigger Binding="{Binding Department}" Value="Gestion de projet">
                                         <Setter TargetName="Avatar" Property="Background" Value="#5F4D33"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding Departement}" Value="Analyse d'applications">
+                                    <DataTrigger Binding="{Binding Department}" Value="Analyse d'applications">
                                         <Setter TargetName="Avatar" Property="Background" Value="#56446A"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>

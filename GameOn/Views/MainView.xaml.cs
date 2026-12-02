@@ -26,11 +26,11 @@ namespace GameOn.Views
         }
 
         // Vrai une fois la sauvegarde finale faite : la fenêtre peut alors vraiment se fermer
-        private bool fermetureAutorisee;
+        private bool closeAllowed;
 
         private async void Window_Closing(object? sender, CancelEventArgs e)
         {
-            if (fermetureAutorisee) return;
+            if (closeAllowed) return;
 
             // On annule la fermeture le temps de sauvegarder, puis on referme
             e.Cancel = true;
@@ -40,7 +40,7 @@ namespace GameOn.Views
                 await vm.QuitAsync();
             }
 
-            fermetureAutorisee = true;
+            closeAllowed = true;
             Close();
         }
 

@@ -11,7 +11,7 @@ namespace GameOn.Data
         // Id du jeu Sudoku dans la table Games 
         public const int SudokuGameId = 1;
 
-        public static readonly string[] NomsDepartements =
+        public static readonly string[] DepartmentNames =
         {
             "Gestion de projet",
             "Analyse d'affaires",
@@ -20,28 +20,28 @@ namespace GameOn.Data
             "Assurance qualité"
         };
 
-        public static void Appliquer(ModelBuilder modelBuilder)
+        public static void Apply(ModelBuilder modelBuilder)
         {
             // Compagnies pour le test, avec des domaines fictifs
-            var compagnies = new[]
+            var companies = new[]
             {
                 new { CompanyId = 1, Name = "Hourglass Unlimited", Domain = "hourglass.test" },
                 new { CompanyId = 2, Name = "Mathieu Tech", Domain = "math.test" },
                 new { CompanyId = 3, Name = "edgardCoorp Tech", Domain = "bbk.test" }
             };
-            modelBuilder.Entity<Models.Company>().HasData(compagnies);
+            modelBuilder.Entity<Models.Company>().HasData(companies);
 
             // Chaque compagnie reçoit les 5 départements
-            var departements = new List<object>();
+            var departments = new List<object>();
             int id = 1;
-            foreach (var compagnie in compagnies)
+            foreach (var company in companies)
             {
-                foreach (string nom in NomsDepartements)
+                foreach (string name in DepartmentNames)
                 {
-                    departements.Add(new { DepartmentId = id++, Name = nom, CompanyId = compagnie.CompanyId });
+                    departments.Add(new { DepartmentId = id++, Name = name, CompanyId = company.CompanyId });
                 }
             }
-            modelBuilder.Entity<Models.Department>().HasData(departements);
+            modelBuilder.Entity<Models.Department>().HasData(departments);
 
             // Le jeu Sudoku : chaque GameSession doit être reliée à un jeu
             modelBuilder.Entity<Models.Game>().HasData(new

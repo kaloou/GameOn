@@ -106,7 +106,7 @@ namespace GameOn.ViewModels
         }
 
         // Initialisation des cases, du moteur sudoku et de la commande de retour
-        public SudokuViewModel(Action retour, Difficulty difficulty, SessionService session,
+        public SudokuViewModel(Action back, Difficulty difficulty, SessionService session,
                        GameSessionService sessions, IDailyChallengeProvider challenges)
         {
             Cells = new ObservableCollection<SudokuCell>();
@@ -127,7 +127,7 @@ namespace GameOn.ViewModels
             // (casual et classé ont chacun leur propre défi)
             _ = StartGameAsync();
 
-            BackCommand = new RelaisCommande(retour);
+            BackCommand = new RelaisCommande(back);
         }
 
         // Actualisation du temps écoulé à partir de l'heure du début de la partie
@@ -298,15 +298,15 @@ namespace GameOn.ViewModels
         {
             try
             {
-                int employeeId = session.Utilisateur!.EmployeeId;
+                int employeeId = session.User!.EmployeeId;
 
-                GameSession? gameSession = await sessions.TrouverPartieDuJourAsync(
+                GameSession? gameSession = await sessions.FindDailySessionAsync(
                     employeeId, SeedData.SudokuGameId, difficulty);
 
                 if (gameSession != null)
                 {
                     challenge = gameSession.DailyChallenge!;
-                    RestoreGame(SudokuSaveData.DepuisJson(gameSession.GameData));
+                    RestoreGame(SudokuSaveData.FromJson(gameSession.GameData));
                     sessionId = gameSession.SessionId;
                     startedAt = gameSession.StartedAt;
 
@@ -321,6 +321,9 @@ namespace GameOn.ViewModels
                         StartTimer();
                     }
 
+                    // Préparation des défis manquants d'aujourd'hui et de demain
+                    _ = PrepareDailyChallengesAsync(DateTime.Today);
+
                     return;
                 }
 
@@ -329,14 +332,17 @@ namespace GameOn.ViewModels
                 // la grille n'a pas pu être chargée
                 if (Cells.Count != 81) return;
 
-                GameSession newSession = await sessions.CreerPartieAsync(
+                GameSession newSession = await sessions.CreateSessionAsync(
                                 employeeId, SeedData.SudokuGameId,
                                 challenge!.ChallengeId,
-                                CreateSaveData().VersJson());
+                                CreateSaveData().ToJson());
                 sessionId = newSession.SessionId;
                 startedAt = newSession.StartedAt;
 
                 StartTimer();
+
+                // Préparation des défis manquants d'aujourd'hui et de demain
+                _ = PrepareDailyChallengesAsync(DateTime.Today);
 
                 // Enregistre les coups joués pendant la création de la partie
                 _ = SaveGameAsync();
@@ -359,7 +365,7 @@ namespace GameOn.ViewModels
                 return null;
             }
 
-            DateTime? completedAt = await sessions.TerminerAsync(sessionId.Value, CreateSaveData().VersJson());
+            DateTime? completedAt = await sessions.CompleteAsync(sessionId.Value, CreateSaveData().ToJson());
             if (completedAt == null)
             {
                 return null; // la partie n'était plus en cours en base (déjà terminée ou expirée)
@@ -367,7 +373,7 @@ namespace GameOn.ViewModels
 
             timer.Stop();
             Time = completedAt.Value - startedAt.Value;
-            
+
             LockGrid();
             return Time;
         }
@@ -438,7 +444,7 @@ namespace GameOn.ViewModels
 
             OnPropertyChanged(nameof(IsGridComplete));
             OnPropertyChanged(nameof(CanConfirm));
-        
+
         }
 
 
@@ -448,7 +454,7 @@ namespace GameOn.ViewModels
         {
             StopTimer();
 
-            if (sessionId == null || IsFinished) return; 
+            if (sessionId == null || IsFinished) return;
 
             while (saveInProgress)
             {
@@ -457,7 +463,7 @@ namespace GameOn.ViewModels
 
             try
             {
-                await sessions.SauvegarderAsync(sessionId.Value, CreateSaveData().VersJson());
+                await sessions.SaveAsync(sessionId.Value, CreateSaveData().ToJson());
             }
             catch (Exception ex)
             {
@@ -482,7 +488,7 @@ namespace GameOn.ViewModels
                 do
                 {
                     savePending = false;
-                    await sessions.SauvegarderAsync(sessionId.Value, CreateSaveData().VersJson());
+                    await sessions.SaveAsync(sessionId.Value, CreateSaveData().ToJson());
                 }
                 while (savePending);
             }
@@ -499,7 +505,7 @@ namespace GameOn.ViewModels
         // Charge la grille et la solution depuis le défi du jour (une seule source : grille et solution correspondent)
         private async Task LoadChallengeAsync()
         {
-            challenge = await challenges.ObtenirDefiDuJourAsync(difficulty);
+            challenge = await challenges.GetDailyChallengeAsync(difficulty);
 
             int[,] grid = sudokuEngine.JsonToList(challenge.ChallengeData, "puzzle");
             solutionGrid = sudokuEngine.JsonToList(challenge.ChallengeData, "solution");
@@ -515,5 +521,26 @@ namespace GameOn.ViewModels
             }
         }
 
+        // Génération en arrière-plan des défis manqaunts d'aujourd'hui et de demain
+        private async Task PrepareDailyChallengesAsync(DateTime date)
+        {
+            try
+            {
+                await challenges.GenerateMissingDailyChallengesAsync(date);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Erreur dans la génération des défis du jour : {ex.Message}");
+            }
+
+            try
+            {
+                await challenges.GenerateMissingDailyChallengesAsync(date.AddDays(1));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Erreur dans la génération des défis de demain : {ex.Message}");
+            }
+        }
     }
 }

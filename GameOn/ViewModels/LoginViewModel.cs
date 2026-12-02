@@ -12,11 +12,11 @@ namespace GameOn.ViewModels
     {
         private readonly AuthService _auth;
         private readonly SessionService _session;
-        private readonly Action _connexionReussie;
+        private readonly Action _loginSucceeded;
 
         private string _email = string.Empty;
-        private string _messageErreur = string.Empty;
-        private bool _enCours;
+        private string _errorMessage = string.Empty;
+        private bool _isBusy;
 
         public string Email
         {
@@ -25,70 +25,70 @@ namespace GameOn.ViewModels
         }
 
         // Rempli par le code-behind de la vue pour protextion du mot de passe
-        public string MotDePasse { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
 
-        public string MessageErreur
+        public string ErrorMessage
         {
-            get => _messageErreur;
-            private set { _messageErreur = value; OnPropertyChanged(); }
+            get => _errorMessage;
+            private set { _errorMessage = value; OnPropertyChanged(); }
         }
 
         // Vrai pendant la requête à la base : empêche de cliquer deux fois
-        public bool EnCours
+        public bool IsBusy
         {
-            get => _enCours;
+            get => _isBusy;
             private set
             {
-                _enCours = value;
+                _isBusy = value;
                 OnPropertyChanged();
                 CommandManager.InvalidateRequerySuggested(); // réévalue le CanExecute du bouton
             }
         }
 
-        public RelaisCommande ConnexionCommande { get; }
-        public RelaisCommande InscriptionCommande { get; }
+        public RelaisCommande LoginCommand { get; }
+        public RelaisCommande RegistrationCommand { get; }
 
         public LoginViewModel(AuthService auth, SessionService session,
-                      Action allerInscription, Action connexionReussie)
+                      Action goToRegistration, Action loginSucceeded)
         {
             _auth = auth;
             _session = session;
-            _connexionReussie = connexionReussie;
+            _loginSucceeded = loginSucceeded;
 
-            ConnexionCommande = new RelaisCommande(
-                async () => await SeConnecterAsync(),
-                () => !EnCours && !string.IsNullOrWhiteSpace(Email) && !string.IsNullOrEmpty(MotDePasse));
+            LoginCommand = new RelaisCommande(
+                async () => await LoginAsync(),
+                () => !IsBusy && !string.IsNullOrWhiteSpace(Email) && !string.IsNullOrEmpty(Password));
 
-            InscriptionCommande = new RelaisCommande(allerInscription);
+            RegistrationCommand = new RelaisCommande(goToRegistration);
         }
 
-        private async Task SeConnecterAsync()
+        private async Task LoginAsync()
         {
-            MessageErreur = string.Empty;
-            EnCours = true;
+            ErrorMessage = string.Empty;
+            IsBusy = true;
 
             try
             {
-                Employee? employe = await _auth.SeConnecterAsync(Email, MotDePasse);
+                Employee? employee = await _auth.LoginAsync(Email, Password);
 
-                if (employe == null)
+                if (employee == null)
                 {
-                    MessageErreur = "Courriel ou mot de passe incorrect.";
+                    ErrorMessage = "Courriel ou mot de passe incorrect.";
                     return;
                 }
 
-                _session.Ouvrir(employe);
+                _session.Open(employee);
                 Email = string.Empty;
-                _connexionReussie();
+                _loginSucceeded();
             }
             catch (Exception)
             {
                 // Serveur injoignable: on n'affiche pas le détail technique à l'utilisateur
-                MessageErreur = "Connexion à la base de données impossible. Réessayez plus tard.";
+                ErrorMessage = "Connexion à la base de données impossible. Réessayez plus tard.";
             }
             finally
             {
-                EnCours = false;
+                IsBusy = false;
             }
         }
     }

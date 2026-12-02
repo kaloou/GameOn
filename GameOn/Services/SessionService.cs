@@ -9,26 +9,26 @@ namespace GameOn.Services
     public class SessionService : BaseViewModel
     {
 
-        private Employee? _utilisateur;
+        private Employee? _user;
 
-        public Employee? Utilisateur
+        public Employee? User
         {
-            get => _utilisateur;
+            get => _user;
             private set
             {
-                _utilisateur = value;
+                _user = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(EstConnecte));
-                OnPropertyChanged(nameof(EstDeconnecte));
-                OnPropertyChanged(nameof(NomAffiche));
+                OnPropertyChanged(nameof(IsLoggedIn));
+                OnPropertyChanged(nameof(IsLoggedOut));
+                OnPropertyChanged(nameof(DisplayName));
             }
         }
 
-        public bool EstConnecte => Utilisateur != null;
-        public bool EstDeconnecte => Utilisateur == null;
-        public string NomAffiche => Utilisateur == null ? "" : $"{Utilisateur.Firstname} {Utilisateur.Lastname}";
+        public bool IsLoggedIn => User != null;
+        public bool IsLoggedOut => User == null;
+        public string DisplayName => User == null ? "" : $"{User.Firstname} {User.Lastname}";
 
-        public void Ouvrir(Employee employe) => Utilisateur = employe;
-        public void Fermer() => Utilisateur = null;
+        public void Open(Employee employee) => User = employee;
+        public void Close() => User = null;
     }
 }

@@ -21,7 +21,7 @@ namespace GameOn.Games.Sudoku
                 throw new InvalidOperationException("Clé API manquante : ajoute API_NINJAS_KEY dans le fichier .env");
 
             // L'API ne connaît que easy, medium et hard
-            string niveau = difficulty switch
+            string level = difficulty switch
             {
                 Difficulty.EASY or Difficulty.EASY_CASUAL => "easy",
                 Difficulty.MEDIUM or Difficulty.MEDIUM_CASUAL => "medium",
@@ -31,7 +31,7 @@ namespace GameOn.Games.Sudoku
             // Seed différente par jour ET par difficulté : une grille casual n'est jamais celle du classé
             int seed = (date.Year * 1000 + date.DayOfYear) * 10 + (int)difficulty;
 
-            string url = $"https://api.api-ninjas.com/v1/sudokugenerate?difficulty={niveau}&width=3&height=3&seed={seed}";
+            string url = $"https://api.api-ninjas.com/v1/sudokugenerate?difficulty={level}&width=3&height=3&seed={seed}";
             using var response = await client.GetAsync(url);
             string json = await response.Content.ReadAsStringAsync();
 

@@ -14,27 +14,27 @@
 
         <TextBlock Text="Courriel professionnel" Foreground="White"/>
         <TextBox Text="{Binding Email}" Margin="0,5,0,5"/>
-        <TextBlock Text="{Binding NomCompagnie}" Foreground="#8AD48A" Margin="0,0,0,15"/>
+        <TextBlock Text="{Binding CompanyName}" Foreground="#8AD48A" Margin="0,0,0,15"/>
 
         <TextBlock Text="Département" Foreground="White"/>
-        <ComboBox ItemsSource="{Binding Departements}" DisplayMemberPath="Name"
-              SelectedItem="{Binding DepartementChoisi}" Margin="0,5,0,15"/>
+        <ComboBox ItemsSource="{Binding Departments}" DisplayMemberPath="Name"
+              SelectedItem="{Binding SelectedDepartment}" Margin="0,5,0,15"/>
 
         <TextBlock Text="Prénom" Foreground="White"/>
-        <TextBox Text="{Binding Prenom, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,15"/>
+        <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,15"/>
 
         <TextBlock Text="Nom" Foreground="White"/>
-        <TextBox Text="{Binding Nom, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,15"/>
+        <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,15"/>
 
         <TextBlock Text="Mot de passe (8 caractères min.)" Foreground="White"/>
-        <PasswordBox PasswordChanged="MotDePasse_PasswordChanged" Margin="0,5,0,15"/>
+        <PasswordBox PasswordChanged="Password_PasswordChanged" Margin="0,5,0,15"/>
 
         <TextBlock Text="Confirmer le mot de passe" Foreground="White"/>
         <PasswordBox PasswordChanged="Confirmation_PasswordChanged" Margin="0,5,0,15"/>
 
-        <TextBlock Text="{Binding MessageErreur}" Foreground="#FF6B6B" TextWrapping="Wrap" Margin="0,0,0,10"/>
+        <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF6B6B" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-        <Button Content="Créer mon compte" Command="{Binding InscrireCommande}" Padding="8" Margin="0,5"/>
-        <Button Content="Retour" Command="{Binding RetourCommande}" Padding="8" Margin="0,5"/>
+        <Button Content="Créer mon compte" Command="{Binding RegisterCommand}" Padding="8" Margin="0,5"/>
+        <Button Content="Retour" Command="{Binding BackCommand}" Padding="8" Margin="0,5"/>
     </StackPanel>
 </UserControl>

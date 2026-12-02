@@ -29,10 +29,10 @@
 
             <StackPanel Orientation="Horizontal" Margin="0,15">
                 <!-- TEMP -->
-                <Button Content="Voir les jeux →" Command="{Binding VoirJeuxCommande}"
+                <Button Content="Voir les jeux →" Command="{Binding ViewGamesCommand}"
                         Background="#F5B83D" Padding="15,8" Margin="0,0,10,0"/>
                 <!-- TEMP -->
-                <Button Content="Consulter le leaderboard" Command="{Binding ClassementCommande}"
+                <Button Content="Consulter le leaderboard" Command="{Binding LeaderboardCommand}"
                         Padding="15,8"/>
             </StackPanel>
         </StackPanel>
@@ -43,7 +43,7 @@
                 <TextBlock Text="Sudoku du jour" Foreground="White" FontWeight="Bold" FontSize="16"/>
 
                 <!-- TEMP -->
-                <Button Content="Jouer" Command="{Binding JouerCommande}"
+                <Button Content="Jouer" Command="{Binding PlayCommand}"
                         Background="#F5B83D" Padding="8" Margin="0,120,0,0"/>
             </StackPanel>
         </Border>
@@ -54,7 +54,7 @@
                 <TextBlock Text="Top de la semaine" Foreground="White" FontWeight="Bold" FontSize="16"
                            VerticalAlignment="Top"/>
                 <!-- TEMP -->
-                <Button Content="Tout voir" Command="{Binding ClassementCommande}"
+                <Button Content="Tout voir" Command="{Binding LeaderboardCommand}"
                         HorizontalAlignment="Right" VerticalAlignment="Top"
                         Background="Transparent" Foreground="#C8D2DC" BorderThickness="0"/>
 

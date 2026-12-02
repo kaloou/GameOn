@@ -7,15 +7,15 @@ namespace GameOn.ViewModels
 {
     public class HomeViewModel : BaseViewModel
     {
-        public RelaisCommande VoirJeuxCommande { get; }
-        public RelaisCommande JouerCommande { get; }
-        public RelaisCommande ClassementCommande { get; }
+        public RelaisCommande ViewGamesCommand { get; }
+        public RelaisCommande PlayCommand { get; }
+        public RelaisCommande LeaderboardCommand { get; }
 
-        public HomeViewModel(Action voirJeux, Action jouer, Action voirClassement)
+        public HomeViewModel(Action viewGames, Action play, Action viewLeaderboard)
         {
-            VoirJeuxCommande = new RelaisCommande(voirJeux);
-            JouerCommande = new RelaisCommande(jouer);
-            ClassementCommande = new RelaisCommande(voirClassement);
+            ViewGamesCommand = new RelaisCommande(viewGames);
+            PlayCommand = new RelaisCommande(play);
+            LeaderboardCommand = new RelaisCommande(viewLeaderboard);
         }
     }
 }

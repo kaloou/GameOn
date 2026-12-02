@@ -24,10 +24,10 @@ namespace GameOn.Views
             InitializeComponent();
         }
 
-        private void MotDePasse_PasswordChanged(object sender, RoutedEventArgs e)
+        private void Password_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (DataContext is LoginViewModel vm)
-                vm.MotDePasse = ((PasswordBox)sender).Password;
+                vm.Password = ((PasswordBox)sender).Password;
         }
 
     }
