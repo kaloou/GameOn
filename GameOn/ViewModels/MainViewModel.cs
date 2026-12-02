@@ -16,7 +16,7 @@ namespace GameOn.ViewModels
         private readonly AuthService _auth = new AuthService();
         private readonly GameSessionService _sessions = new GameSessionService();
 
-        private readonly IDailyChallengeProvider _defis = new DailyChallengeService();
+        private readonly IDailyChallengeProvider _challenges = new DailyChallengeService();
 
         private BaseViewModel _currentViewModel;
 
@@ -29,13 +29,13 @@ namespace GameOn.ViewModels
 
         public SessionService Session { get; } = new SessionService();
 
-        public RelaisCommande DeconnexionCommande { get; }
-        public RelaisCommande AccueilCommande { get; }
-        public RelaisCommande JeuxCommande { get; }
-        public RelaisCommande ClassementCommande { get; }
-        public RelaisCommande ConnexionCommande { get; }
+        public RelaisCommande LogoutCommand { get; }
+        public RelaisCommande HomeCommand { get; }
+        public RelaisCommande GamesCommand { get; }
+        public RelaisCommande LeaderboardCommand { get; }
+        public RelaisCommande LoginCommand { get; }
 
-        public RelaisCommande SudokuCommande { get; }
+        public RelaisCommande SudokuCommand { get; }
 
 
         public BaseViewModel CurrentViewModel
@@ -46,9 +46,9 @@ namespace GameOn.ViewModels
                 if (value != null && value != _currentViewModel)
                 {
                     // On quitte une partie de Sudoku : sauvegarde de l'état final
-                    if (_currentViewModel is SudokuViewModel partie)
+                    if (_currentViewModel is SudokuViewModel game)
                     {
-                        _ = partie.QuitAsync();
+                        _ = game.QuitAsync();
                     }
 
                     _currentViewModel = value;
@@ -60,9 +60,9 @@ namespace GameOn.ViewModels
         // Appelée à la fermeture de l'application
         public async Task QuitAsync()
         {
-            if (CurrentViewModel is SudokuViewModel partie)
+            if (CurrentViewModel is SudokuViewModel game)
             {
-                await partie.QuitAsync();
+                await game.QuitAsync();
             }
         }
 
@@ -72,36 +72,36 @@ namespace GameOn.ViewModels
             LoginVM = new LoginViewModel(
                         _auth,
                         Session,
-                        allerInscription: () => CurrentViewModel = RegisterVM,
-                        connexionReussie: () => CurrentViewModel = HomeVM);
+                        goToRegistration: () => CurrentViewModel = RegisterVM,
+                        loginSucceeded: () => CurrentViewModel = HomeVM);
 
             RegisterVM = new RegisterViewModel(
                         _auth,
                         Session,
-                        retour: () => CurrentViewModel = LoginVM,
-                        inscriptionReussie: () => CurrentViewModel = HomeVM);
+                        back: () => CurrentViewModel = LoginVM,
+                        registrationSucceeded: () => CurrentViewModel = HomeVM);
 
             HomeVM = new HomeViewModel(
-                voirJeux: () => CurrentViewModel = GameVM,
-                jouer: StartSudoku,
-                voirClassement: () => CurrentViewModel = LeaderboardVM);
+                viewGames: () => CurrentViewModel = GameVM,
+                play: StartSudoku,
+                viewLeaderboard: () => CurrentViewModel = LeaderboardVM);
 
 
-            GameVM = new GameViewModel( 
-                retour: () => CurrentViewModel = HomeVM,
-                jouer: StartSudoku);
+            GameVM = new GameViewModel(
+                back: () => CurrentViewModel = HomeVM,
+                play: StartSudoku);
 
-            LeaderboardVM = new LeaderboardViewModel( retour: () => CurrentViewModel = HomeVM);
+            LeaderboardVM = new LeaderboardViewModel(back: () => CurrentViewModel = HomeVM);
 
-            AccueilCommande = new RelaisCommande(() => CurrentViewModel = HomeVM);
-            JeuxCommande = new RelaisCommande(() => CurrentViewModel = GameVM);
-            ClassementCommande = new RelaisCommande(() => CurrentViewModel = LeaderboardVM);
-            ConnexionCommande = new RelaisCommande(() => CurrentViewModel = LoginVM);
-            SudokuCommande = new RelaisCommande(StartSudoku);
+            HomeCommand = new RelaisCommande(() => CurrentViewModel = HomeVM);
+            GamesCommand = new RelaisCommande(() => CurrentViewModel = GameVM);
+            LeaderboardCommand = new RelaisCommande(() => CurrentViewModel = LeaderboardVM);
+            LoginCommand = new RelaisCommande(() => CurrentViewModel = LoginVM);
+            SudokuCommand = new RelaisCommande(StartSudoku);
 
-            DeconnexionCommande = new RelaisCommande(() =>
+            LogoutCommand = new RelaisCommande(() =>
             {
-                Session.Fermer();
+                Session.Close();
                 CurrentViewModel = HomeVM;
             });
 
@@ -109,9 +109,9 @@ namespace GameOn.ViewModels
             // À chaque connexion / déconnexion, la liste des jeux suit le département du joueur
             Session.PropertyChanged += async (_, e) =>
             {
-                if (e.PropertyName == nameof(SessionService.Utilisateur))
+                if (e.PropertyName == nameof(SessionService.User))
                 {
-                    await MajJeuxAccessiblesAsync();
+                    await UpdateAccessibleGamesAsync();
                 }
             };
 
@@ -119,9 +119,9 @@ namespace GameOn.ViewModels
         }
 
         // Déconnecté : le Sudoku reste visible (cliquer renvoie vers la connexion)
-        private async Task MajJeuxAccessiblesAsync()
+        private async Task UpdateAccessibleGamesAsync()
         {
-            if (!Session.EstConnecte)
+            if (!Session.IsLoggedIn)
             {
                 GameVM.SudokuVisible = true;
                 return;
@@ -129,7 +129,7 @@ namespace GameOn.ViewModels
 
             try
             {
-                GameVM.SudokuVisible = await _sessions.EstAccessibleAsync(Session.Utilisateur!.DepartmentId, SeedData.SudokuGameId);
+                GameVM.SudokuVisible = await _sessions.IsAccessibleAsync(Session.User!.DepartmentId, SeedData.SudokuGameId);
             }
             catch (Exception)
             {
@@ -141,7 +141,7 @@ namespace GameOn.ViewModels
         // Lancement du Sudoku après sélection de la difficulté
         private async void StartSudoku()
         {
-            if (!Session.EstConnecte)
+            if (!Session.IsLoggedIn)
             {
                 CurrentViewModel = LoginVM;
                 return;
@@ -151,7 +151,7 @@ namespace GameOn.ViewModels
             bool accessible;
             try
             {
-                accessible = await _sessions.EstAccessibleAsync(Session.Utilisateur!.DepartmentId, SeedData.SudokuGameId);
+                accessible = await _sessions.IsAccessibleAsync(Session.User!.DepartmentId, SeedData.SudokuGameId);
             }
             catch (Exception)
             {
@@ -172,11 +172,11 @@ namespace GameOn.ViewModels
             if (window.ShowDialog() == true)
             {
                 SudokuVM = new SudokuViewModel(
-                            retour: () => CurrentViewModel = HomeVM,
+                            back: () => CurrentViewModel = HomeVM,
                             difficulty: window.SelectedDifficulty,
                             session: Session,
                             sessions: _sessions,
-                            challenges: _defis);
+                            challenges: _challenges);
                 OnPropertyChanged(nameof(SudokuVM));
                 CurrentViewModel = SudokuVM;
             }

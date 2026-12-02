@@ -5,15 +5,15 @@ namespace GameOn.Commande
     public class RelaisCommandeParam : ICommand
     {
         // Délégué pour l'exécution de la commande, avec le paramètre venant du XAML (CommandParameter)
-        private readonly Action<object?> _commande;
+        private readonly Action<object?> _command;
 
         // Délégué pour vérifier si la commande peut être exécutée, selon le paramètre
-        private readonly Func<object?, bool>? _executable;
+        private readonly Func<object?, bool>? _canExecute;
 
-        public RelaisCommandeParam(Action<object?> commande, Func<object?, bool>? executable = null)
+        public RelaisCommandeParam(Action<object?> command, Func<object?, bool>? canExecute = null)
         {
-            _commande = commande ?? throw new ArgumentNullException(nameof(commande));
-            _executable = executable;
+            _command = command ?? throw new ArgumentNullException(nameof(command));
+            _canExecute = canExecute;
         }
 
         #region Implémentation de l'interface ICommand
@@ -26,10 +26,10 @@ namespace GameOn.Commande
         }
 
         // Méthode pour vérifier si la commande peut être exécutée
-        public bool CanExecute(object? parameter) => _executable == null || _executable(parameter);
+        public bool CanExecute(object? parameter) => _canExecute == null || _canExecute(parameter);
 
         // Méthode pour exécuter la commande
-        public void Execute(object? parameter) => _commande(parameter);
+        public void Execute(object? parameter) => _command(parameter);
 
         #endregion
     }

@@ -5,11 +5,11 @@ namespace GameOn.ViewModels
 {
     public class GameViewModel : BaseViewModel
     {
-        public RelaisCommande RetourCommande { get; }
-        public RelaisCommande JouerCommande { get; }
+        public RelaisCommande BackCommand { get; }
+        public RelaisCommande PlayCommand { get; }
 
-        public string TempsRestant => (DateTime.Today.AddDays(1) - DateTime.Now).ToString(@"hh\:mm\:ss");
-        public double ProgressionJour => DateTime.Now.TimeOfDay.TotalDays;
+        public string RemainingTime => (DateTime.Today.AddDays(1) - DateTime.Now).ToString(@"hh\:mm\:ss");
+        public double DayProgress => DateTime.Now.TimeOfDay.TotalDays;
 
         // Le Sudoku n'apparaît que s'il est accessible au département du joueur
         private bool sudokuVisible = true;
@@ -19,14 +19,14 @@ namespace GameOn.ViewModels
             set { sudokuVisible = value; OnPropertyChanged(); }
         }
 
-        public GameViewModel(Action retour, Action jouer)
+        public GameViewModel(Action back, Action play)
         {
-            RetourCommande = new RelaisCommande(retour);
-            JouerCommande = new RelaisCommande(jouer);
+            BackCommand = new RelaisCommande(back);
+            PlayCommand = new RelaisCommande(play);
 
-            var minuteur = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-            minuteur.Tick += (_, _) => OnAllPropertiesChanged();
-            minuteur.Start();
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) => OnAllPropertiesChanged();
+            timer.Start();
         }
     }
 }

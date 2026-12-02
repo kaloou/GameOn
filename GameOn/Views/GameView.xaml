@@ -43,14 +43,14 @@
                         <ImageBrush ImageSource="/Assets/images/SudokuBanner.png" Stretch="UniformToFill"/>
                     </Border.Background>
                     <Border.InputBindings>
-                        <MouseBinding MouseAction="LeftClick" Command="{Binding JouerCommande}"/>
+                        <MouseBinding MouseAction="LeftClick" Command="{Binding PlayCommand}"/>
                     </Border.InputBindings>
 
                     <Border VerticalAlignment="Bottom" Background="#E60F1E2B"
                             CornerRadius="0,0,12,12" Padding="16,12">
                         <StackPanel>
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding TempsRestant}"
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding RemainingTime}"
                                            Foreground="White" FontWeight="Bold" FontSize="16"/>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" Foreground="#C8D2DC"
@@ -58,7 +58,7 @@
                                     <TextBlock Text="Défi du jour" Foreground="#C8D2DC" FontSize="13"/>
                                 </StackPanel>
                             </DockPanel>
-                            <ProgressBar Value="{Binding ProgressionJour, Mode=OneWay}" Maximum="1" Height="4"
+                            <ProgressBar Value="{Binding DayProgress, Mode=OneWay}" Maximum="1" Height="4"
                                          Margin="0,10,0,0" Foreground="#F5B83D" Background="#1F3142" BorderThickness="0"/>
                         </StackPanel>
                     </Border>

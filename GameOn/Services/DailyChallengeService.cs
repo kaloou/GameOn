@@ -9,13 +9,13 @@ namespace GameOn.Services
     // Défis du jour : un par date et par difficulté (casual compris), enregistrés en base
     public class DailyChallengeService : IDailyChallengeProvider
     {
-        public async Task<DailyChallenge> ObtenirDefiDuJourAsync(Difficulty difficulty)
+        public async Task<DailyChallenge> GetDailyChallengeAsync(Difficulty difficulty)
         {
-            return await TrouverAsync(DateTime.Today, difficulty)
-                ?? await GenererAsync(DateTime.Today, difficulty);
+            return await FindAsync(DateTime.Today, difficulty)
+                ?? await GenerateAsync(DateTime.Today, difficulty);
         }
 
-        private static async Task<DailyChallenge?> TrouverAsync(DateTime date, Difficulty difficulty)
+        private static async Task<DailyChallenge?> FindAsync(DateTime date, Difficulty difficulty)
         {
             using var context = new AppDbContext();
             return await context.DailyChallenges
@@ -25,23 +25,23 @@ namespace GameOn.Services
 
         // Génère et enregistre le défi. Si une autre exécution l'a enregistré entre-temps,
         // l'index unique (Date, Difficulty) refuse le doublon : on renvoie celui déjà en base
-        private static async Task<DailyChallenge> GenererAsync(DateTime date, Difficulty difficulty)
+        private static async Task<DailyChallenge> GenerateAsync(DateTime date, Difficulty difficulty)
         {
             string json = await SudokuApi.GetSudokuPuzzleAsync(difficulty, date);
-            var defi = new DailyChallenge(0, date, json, difficulty);
+            var challenge = new DailyChallenge(0, date, json, difficulty);
 
             try
             {
                 using var context = new AppDbContext();
-                context.DailyChallenges.Add(defi);
+                context.DailyChallenges.Add(challenge);
                 await context.SaveChangesAsync();
-                return defi;
+                return challenge;
             }
             catch (DbUpdateException)
             {
-                DailyChallenge? existant = await TrouverAsync(date, difficulty);
-                if (existant == null) throw;
-                return existant;
+                DailyChallenge? existing = await FindAsync(date, difficulty);
+                if (existing == null) throw;
+                return existing;
             }
         }
 
@@ -52,11 +52,11 @@ namespace GameOn.Services
 
             foreach (Difficulty difficulty in Enum.GetValues<Difficulty>())
             {
-                DailyChallenge? defi = await TrouverAsync(date, difficulty);
+                DailyChallenge? challenge = await FindAsync(date, difficulty);
 
-                if (defi == null)
+                if (challenge == null)
                 {
-                    await GenererAsync(date, difficulty);
+                    await GenerateAsync(date, difficulty);
                 }
             }
         }

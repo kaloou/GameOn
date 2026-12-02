@@ -13,9 +13,9 @@ namespace GameOn.Models.Sudoku
         // Pour chaque case, les notes visibles (ex. : [2, 7])
         public int[][] Notes { get; set; } = Enumerable.Range(0, 81).Select(_ => Array.Empty<int>()).ToArray();
 
-        public string VersJson() => JsonSerializer.Serialize(this);
+        public string ToJson() => JsonSerializer.Serialize(this);
 
-        public static SudokuSaveData DepuisJson(string json)
+        public static SudokuSaveData FromJson(string json)
             => JsonSerializer.Deserialize<SudokuSaveData>(json)
                ?? throw new InvalidOperationException("Sauvegarde de Sudoku illisible.");
     }

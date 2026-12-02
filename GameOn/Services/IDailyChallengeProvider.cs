@@ -7,7 +7,7 @@ namespace GameOn.Services
     public interface IDailyChallengeProvider
     {
         // Défi du jour pour cette difficulté (EASY, MEDIUM ou HARD), créé s'il n'existe pas
-        Task<DailyChallenge> ObtenirDefiDuJourAsync(Difficulty difficulty);
+        Task<DailyChallenge> GetDailyChallengeAsync(Difficulty difficulty);
 
         // Génération des défis manquants pour une date donnée
         Task GenerateMissingDailyChallengesAsync(DateTime date);

@@ -55,39 +55,39 @@
         <!-- BARRE DU HAUT COMMUNE -->
         <Border Grid.Row="0" BorderBrush="#1F3142" BorderThickness="0,0,0,1">
             <DockPanel Margin="60,0" LastChildFill="False">
-                
+
                 <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}" 
-                        Command="{Binding AccueilCommande}"
+                        Command="{Binding HomeCommand}"
                         Content="GAME ON" FontWeight="Bold" FontSize="16"/>
-                
+
                 <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}"
-                        Command="{Binding JeuxCommande}" Content="Games"/>
-                
+                        Command="{Binding GamesCommand}" Content="Games"/>
+
                 <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}"
-                        Command="{Binding ClassementCommande}" Content="Leaderboard"/>
+                        Command="{Binding LeaderboardCommand}" Content="Leaderboard"/>
 
                 <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}"
                         Content="Hall of Fame" IsEnabled="False" Foreground="Gray"/>
 
                 <!-- Déconnecté : bouton Login -->
-                <Button DockPanel.Dock="Right" Command="{Binding ConnexionCommande}"
+                <Button DockPanel.Dock="Right" Command="{Binding LoginCommand}"
                     Content="Login" Padding="15,5" VerticalAlignment="Center"
-                    Visibility="{Binding Session.EstDeconnecte, Converter={StaticResource BoolToVisibility}}"/>
+                    Visibility="{Binding Session.IsLoggedOut, Converter={StaticResource BoolToVisibility}}"/>
 
                 <!-- Connecté : nom + Déconnexion -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
-                        Visibility="{Binding Session.EstConnecte, Converter={StaticResource BoolToVisibility}}">
-                    
-                    <TextBlock Text="{Binding Session.NomAffiche}" Foreground="White"
+                        Visibility="{Binding Session.IsLoggedIn, Converter={StaticResource BoolToVisibility}}">
+
+                    <TextBlock Text="{Binding Session.DisplayName}" Foreground="White"
                         VerticalAlignment="Center" Margin="0,0,15,0"/>
-                    <Button Content="Déconnexion" Command="{Binding DeconnexionCommande}" Padding="15,5"/>
+                    <Button Content="Déconnexion" Command="{Binding LogoutCommand}" Padding="15,5"/>
                 </StackPanel>
-                
+
             </DockPanel>
         </Border>
 
         <!-- ÉCRAN COURANT -->
         <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}"/>
     </Grid>
-    
+
 </Window>

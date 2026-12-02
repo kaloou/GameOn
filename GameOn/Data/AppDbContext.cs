@@ -18,7 +18,7 @@ namespace GameOn.Data
         public DbSet<DailyChallenge> DailyChallenges => Set<DailyChallenge>();
 
         // évite une requête à chaque création du contexte
-        private static ServerVersion? _versionServeur;
+        private static ServerVersion? _serverVersion;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -27,11 +27,11 @@ namespace GameOn.Data
             // Nécessaire aussi pour les commandes de migration, qui ne passent pas par App.xaml.cs
             Env.TraversePath().Load();
 
-            string connexion = Environment.GetEnvironmentVariable("DB_CONNECTION")
+            string connection = Environment.GetEnvironmentVariable("DB_CONNECTION")
                 ?? throw new InvalidOperationException("DB_CONNECTION est absent du fichier .env");
 
-            _versionServeur ??= ServerVersion.AutoDetect(connexion);
-            optionsBuilder.UseMySql(connexion, _versionServeur);
+            _serverVersion ??= ServerVersion.AutoDetect(connection);
+            optionsBuilder.UseMySql(connection, _serverVersion);
         }
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -89,19 +89,19 @@ namespace GameOn.Data
                 .WithMany(g => g.Departments)
                 .UsingEntity<Dictionary<string, object>>(
                     "DepartmentGames",
-                    jeu => jeu.HasOne<Game>().WithMany().HasForeignKey("GameId"),
-                    departement => departement.HasOne<Department>().WithMany().HasForeignKey("DepartmentId"),
+                    game => game.HasOne<Game>().WithMany().HasForeignKey("GameId"),
+                    department => department.HasOne<Department>().WithMany().HasForeignKey("DepartmentId"),
                     table => table.HasKey("DepartmentId", "GameId"));
 
 
             // Le sujet exige de conserver toutes les données :
             // supprimer une ligne ne doit jamais effacer en cascade l'historique lié
-            foreach (var cle in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetForeignKeys()))
+            foreach (var key in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetForeignKeys()))
             {
-                cle.DeleteBehavior = DeleteBehavior.Restrict;
+                key.DeleteBehavior = DeleteBehavior.Restrict;
             }
 
-            SeedData.Appliquer(modelBuilder);
+            SeedData.Apply(modelBuilder);
 
         }
     }

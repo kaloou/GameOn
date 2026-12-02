@@ -8,7 +8,7 @@ namespace GameOn.Services
     {
 
         // La partie du joueur sur le défi du jour de cette difficulté (la difficulté vient du DailyChallenge)
-        public async Task<GameSession?> TrouverPartieDuJourAsync(int employeeId, int gameId, Difficulty difficulty)
+        public async Task<GameSession?> FindDailySessionAsync(int employeeId, int gameId, Difficulty difficulty)
         {
             using var context = new AppDbContext();
             return await context.GameSessions
@@ -24,7 +24,7 @@ namespace GameOn.Services
         }
 
         // Enregistre l'état actuel 
-        public async Task SauvegarderAsync(int sessionId, string gameData)
+        public async Task SaveAsync(int sessionId, string gameData)
         {
             using var context = new AppDbContext();
             await context.GameSessions
@@ -33,23 +33,23 @@ namespace GameOn.Services
         }
 
         // Termine la partie : état final + date de fin. Renvoie la date de fin, ou null si la partie n'était plus en cours
-        public async Task<DateTime?> TerminerAsync(int sessionId, string gameData)
+        public async Task<DateTime?> CompleteAsync(int sessionId, string gameData)
         {
-            DateTime fin = DateTime.Now;
+            DateTime completedAt = DateTime.Now;
 
             using var context = new AppDbContext();
-            int lignes = await context.GameSessions
+            int affectedRows = await context.GameSessions
                 .Where(s => s.SessionId == sessionId && s.Status == Status.STARTED)
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(x => x.GameData, gameData)
                     .SetProperty(x => x.Status, Status.COMPLETED)
-                    .SetProperty(x => x.CompletedAt, fin));
+                    .SetProperty(x => x.CompletedAt, completedAt));
 
-            return lignes == 1 ? fin : null;
+            return affectedRows == 1 ? completedAt : null;
         }
 
         // Le jeu est-il accessible au département du joueur ?
-        public async Task<bool> EstAccessibleAsync(int departmentId, int gameId)
+        public async Task<bool> IsAccessibleAsync(int departmentId, int gameId)
         {
             using var context = new AppDbContext();
             return await context.Departments
@@ -58,7 +58,7 @@ namespace GameOn.Services
         }
 
         // Nouvelle partie sur un défi du jour, avec l'état de départ de la grille
-        public async Task<GameSession> CreerPartieAsync(int employeeId, int gameId, int dailyChallengeId, string gameData)
+        public async Task<GameSession> CreateSessionAsync(int employeeId, int gameId, int dailyChallengeId, string gameData)
         {
             var session = new GameSession(0, gameData, DateTime.Now, Status.STARTED)
             {

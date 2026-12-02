@@ -10,86 +10,86 @@ namespace GameOn.Services
     public class AuthService
     {
 
-        private const int LongueurMinMotDePasse = 8;
+        private const int MinPasswordLength = 8;
 
         // Connexion : renvoie l'employé, ou null si le courriel ou le mot de passe est incorrect
-        public async Task<Employee?> SeConnecterAsync(string email, string motDePasse)
+        public async Task<Employee?> LoginAsync(string email, string password)
         {
             using var context = new AppDbContext();
 
-            Employee? employe = await context.Employees
+            Employee? employee = await context.Employees
                 .Include(e => e.Department)
-                .FirstOrDefaultAsync(e => e.Email == Normaliser(email));
+                .FirstOrDefaultAsync(e => e.Email == Normalize(email));
 
             // Même réponse si le courriel est inconnu ou le mot de passe faux
-            if (employe == null || !BCrypt.Net.BCrypt.Verify(motDePasse, employe.Password))
+            if (employee == null || !BCrypt.Net.BCrypt.Verify(password, employee.Password))
                 return null;
 
-            return employe;
+            return employee;
         }
 
         // Inscription trouve la compagnie d'après le domaine du courriel 
-        public async Task<Company?> TrouverCompagnieAsync(string email)
+        public async Task<Company?> FindCompanyAsync(string email)
         {
-            string? domaine = ExtraireDomaine(email);
-            if (domaine == null) return null;
+            string? domain = ExtractDomain(email);
+            if (domain == null) return null;
 
             using var context = new AppDbContext();
             return await context.Companies
                 .Include(c => c.Departments)
-                .FirstOrDefaultAsync(c => c.Domain == domaine);
+                .FirstOrDefaultAsync(c => c.Domain == domain);
         }
 
         // Inscription: crée le compte. Lance une exception avec un message affichable si c'est refusé.
-        public async Task<Employee> InscrireAsync(string email, string prenom, string nom,
-                                          string motDePasse, int departmentId)
+        public async Task<Employee> RegisterAsync(string email, string firstName, string lastName,
+                                          string password, int departmentId)
         {
-            email = Normaliser(email);
+            email = Normalize(email);
 
-            if (string.IsNullOrWhiteSpace(prenom) || string.IsNullOrWhiteSpace(nom))
+            if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
                 throw new InvalidOperationException("Le prénom et le nom sont obligatoires.");
 
-            if (motDePasse.Length < LongueurMinMotDePasse)
-                throw new InvalidOperationException($"Le mot de passe doit contenir au moins {LongueurMinMotDePasse} caractères.");
+            if (password.Length < MinPasswordLength)
+                throw new InvalidOperationException($"Le mot de passe doit contenir au moins {MinPasswordLength} caractères.");
 
             using var context = new AppDbContext();
 
             // Le domaine doit appartenir à une entreprise reconnue
-            string? domaine = ExtraireDomaine(email);
-            Company? compagnie = await context.Companies
+            string? domain = ExtractDomain(email);
+            Company? company = await context.Companies
                 .Include(c => c.Departments)
-                .FirstOrDefaultAsync(c => c.Domain == domaine);
+                .FirstOrDefaultAsync(c => c.Domain == domain);
 
-            if (compagnie == null)
+            if (company == null)
                 throw new InvalidOperationException("Ce courriel n'appartient à aucune entreprise reconnue.");
 
 
-            if (!compagnie.Departments.Any(d => d.DepartmentId == departmentId))
+            if (!company.Departments.Any(d => d.DepartmentId == departmentId))
                 throw new InvalidOperationException("Département invalide pour cette entreprise.");
 
             if (await context.Employees.AnyAsync(e => e.Email == email))
                 throw new InvalidOperationException("Un compte existe déjà avec ce courriel.");
 
-            string hash = BCrypt.Net.BCrypt.HashPassword(motDePasse);
+            string hash = BCrypt.Net.BCrypt.HashPassword(password);
 
-            var employe = new Employee(0, email, prenom.Trim(), nom.Trim(), hash, Role.EMPLOYEE)
+            var employee = new Employee(0, email, firstName.Trim(), lastName.Trim(), hash, Role.EMPLOYEE)
             {
                 DepartmentId = departmentId
             };
 
-            context.Employees.Add(employe);
+            context.Employees.Add(employee);
             await context.SaveChangesAsync();
 
-            return employe;
+            return employee;
         }
 
-        private static string Normaliser(string email) => email.Trim().ToLower();
+        private static string Normalize(string email) => email.Trim().ToLower();
 
-        private static string? ExtraireDomaine(string email)
+        private static string? ExtractDomain(string email)
         {
-            string[] parties = Normaliser(email).Split('@');
-            return parties.Length == 2 && parties[0].Length > 0 && parties[1].Contains('.')
-                ? parties[1]
+            string[] parts = Normalize(email).Split('@');
+            return parts.Length == 2 && parts[0].Length > 0 && parts[1].Contains('.')
+                ? parts[1]
                 : null;
         }
 

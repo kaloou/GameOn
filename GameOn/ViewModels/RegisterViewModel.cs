@@ -12,16 +12,16 @@ namespace GameOn.ViewModels
     {
         private readonly AuthService _auth;
         private readonly SessionService _session;
-        private readonly Action _inscriptionReussie;
+        private readonly Action _registrationSucceeded;
 
         private string _email = string.Empty;
-        private string _prenom = string.Empty;
-        private string _nom = string.Empty;
-        private string _nomCompagnie = string.Empty;
-        private IReadOnlyList<Department> _departements = new List<Department>();
-        private Department? _departementChoisi;
-        private string _messageErreur = string.Empty;
-        private bool _enCours;
+        private string _firstName = string.Empty;
+        private string _lastName = string.Empty;
+        private string _companyName = string.Empty;
+        private IReadOnlyList<Department> _departments = new List<Department>();
+        private Department? _selectedDepartment;
+        private string _errorMessage = string.Empty;
+        private bool _isBusy;
 
         // Mis à jour quand le champ perd le focus : on cherche alors la compagnie
         public string Email
@@ -31,144 +31,144 @@ namespace GameOn.ViewModels
             {
                 _email = value;
                 OnPropertyChanged();
-                _ = ChargerCompagnieAsync(value);
+                _ = LoadCompanyAsync(value);
             }
         }
 
-        public string Prenom
+        public string FirstName
         {
-            get => _prenom;
-            set { _prenom = value; OnPropertyChanged(); }
+            get => _firstName;
+            set { _firstName = value; OnPropertyChanged(); }
         }
 
-        public string Nom
+        public string LastName
         {
-            get => _nom;
-            set { _nom = value; OnPropertyChanged(); }
+            get => _lastName;
+            set { _lastName = value; OnPropertyChanged(); }
         }
 
-        public string MotDePasse { get; set; } = string.Empty;
-        public string ConfirmationMotDePasse { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string ConfirmPassword { get; set; } = string.Empty;
 
 
-        public string NomCompagnie
+        public string CompanyName
         {
-            get => _nomCompagnie;
-            private set { _nomCompagnie = value; OnPropertyChanged(); }
+            get => _companyName;
+            private set { _companyName = value; OnPropertyChanged(); }
         }
 
-        public IReadOnlyList<Department> Departements
+        public IReadOnlyList<Department> Departments
         {
-            get => _departements;
-            private set { _departements = value; OnPropertyChanged(); }
+            get => _departments;
+            private set { _departments = value; OnPropertyChanged(); }
         }
 
-        public Department? DepartementChoisi
+        public Department? SelectedDepartment
         {
-            get => _departementChoisi;
-            set { _departementChoisi = value; OnPropertyChanged(); }
+            get => _selectedDepartment;
+            set { _selectedDepartment = value; OnPropertyChanged(); }
         }
 
-        public string MessageErreur
+        public string ErrorMessage
         {
-            get => _messageErreur;
-            private set { _messageErreur = value; OnPropertyChanged(); }
+            get => _errorMessage;
+            private set { _errorMessage = value; OnPropertyChanged(); }
         }
 
-        public bool EnCours
+        public bool IsBusy
         {
-            get => _enCours;
+            get => _isBusy;
             private set
             {
-                _enCours = value;
+                _isBusy = value;
                 OnPropertyChanged();
                 CommandManager.InvalidateRequerySuggested();
             }
         }
 
-        public RelaisCommande InscrireCommande { get; }
-        public RelaisCommande RetourCommande { get; }
+        public RelaisCommande RegisterCommand { get; }
+        public RelaisCommande BackCommand { get; }
 
         public RegisterViewModel(AuthService auth, SessionService session,
-                         Action retour, Action inscriptionReussie)
+                         Action back, Action registrationSucceeded)
         {
             _auth = auth;
             _session = session;
-            _inscriptionReussie = inscriptionReussie;
+            _registrationSucceeded = registrationSucceeded;
 
-            InscrireCommande = new RelaisCommande(
-                async () => await InscrireAsync(),
-                () => !EnCours
-                      && DepartementChoisi != null
-                      && !string.IsNullOrWhiteSpace(Prenom)
-                      && !string.IsNullOrWhiteSpace(Nom)
-                      && !string.IsNullOrEmpty(MotDePasse));
+            RegisterCommand = new RelaisCommande(
+                async () => await RegisterAsync(),
+                () => !IsBusy
+                      && SelectedDepartment != null
+                      && !string.IsNullOrWhiteSpace(FirstName)
+                      && !string.IsNullOrWhiteSpace(LastName)
+                      && !string.IsNullOrEmpty(Password));
 
-            RetourCommande = new RelaisCommande(retour);
+            BackCommand = new RelaisCommande(back);
         }
 
-        private async Task ChargerCompagnieAsync(string email)
+        private async Task LoadCompanyAsync(string email)
         {
-            NomCompagnie = string.Empty;
-            Departements = new List<Department>();
-            DepartementChoisi = null;
-            MessageErreur = string.Empty;
+            CompanyName = string.Empty;
+            Departments = new List<Department>();
+            SelectedDepartment = null;
+            ErrorMessage = string.Empty;
 
             if (string.IsNullOrWhiteSpace(email)) return;
 
             try
             {
-                Company? compagnie = await _auth.TrouverCompagnieAsync(email);
+                Company? company = await _auth.FindCompanyAsync(email);
 
                 // L'utilisateur a pu modifier le courriel pendant la recherche : on ignore l'ancien résultat
                 if (email != Email) return;
 
-                if (compagnie == null)
+                if (company == null)
                 {
-                    MessageErreur = "Ce courriel n'appartient à aucune entreprise reconnue.";
+                    ErrorMessage = "Ce courriel n'appartient à aucune entreprise reconnue.";
                     return;
                 }
 
-                NomCompagnie = $"Entreprise : {compagnie.Name}";
-                Departements = compagnie.Departments;
+                CompanyName = $"Entreprise : {company.Name}";
+                Departments = company.Departments;
             }
             catch (Exception)
             {
-                MessageErreur = "Connexion à la base de données impossible. Réessayez plus tard.";
+                ErrorMessage = "Connexion à la base de données impossible. Réessayez plus tard.";
             }
         }
 
-        private async Task InscrireAsync()
+        private async Task RegisterAsync()
         {
-            MessageErreur = string.Empty;
+            ErrorMessage = string.Empty;
 
-            if (MotDePasse != ConfirmationMotDePasse)
+            if (Password != ConfirmPassword)
             {
-                MessageErreur = "Les mots de passe ne correspondent pas.";
+                ErrorMessage = "Les mots de passe ne correspondent pas.";
                 return;
             }
 
-            EnCours = true;
+            IsBusy = true;
             try
             {
-                Employee employe = await _auth.InscrireAsync(
-                    Email, Prenom, Nom, MotDePasse, DepartementChoisi!.DepartmentId);
+                Employee employee = await _auth.RegisterAsync(
+                    Email, FirstName, LastName, Password, SelectedDepartment!.DepartmentId);
 
-                _session.Ouvrir(employe);
-                _inscriptionReussie();
+                _session.Open(employee);
+                _registrationSucceeded();
             }
             catch (InvalidOperationException ex)
             {
                 // Refus prévus par AuthService (courriel déjà utilisé, mot de passe trop court...)
-                MessageErreur = ex.Message;
+                ErrorMessage = ex.Message;
             }
             catch (Exception)
             {
-                MessageErreur = "Connexion à la base de données impossible. Réessayez plus tard.";
+                ErrorMessage = "Connexion à la base de données impossible. Réessayez plus tard.";
             }
             finally
             {
-                EnCours = false;
+                IsBusy = false;
             }
         }
 
