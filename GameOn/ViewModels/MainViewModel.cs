@@ -27,6 +27,7 @@ namespace GameOn.ViewModels
         public HomeViewModel HomeVM { get; }
         public GameViewModel GameVM { get; }
         public LeaderboardViewModel LeaderboardVM { get; }
+        public HallOfFameViewModel HallOfFameVM { get; }
         public SudokuViewModel? SudokuVM { get; private set; }
 
         public SessionService Session { get; } = new SessionService();
@@ -35,6 +36,7 @@ namespace GameOn.ViewModels
         public RelaisCommande HomeCommand { get; }
         public RelaisCommande GamesCommand { get; }
         public RelaisCommande LeaderboardCommand { get; }
+        public RelaisCommande HallOfFameCommand { get; }
         public RelaisCommande LoginCommand { get; }
 
         public RelaisCommande SudokuCommand { get; }
@@ -65,6 +67,11 @@ namespace GameOn.ViewModels
                     if (value is LeaderboardViewModel leaderboard)
                     {
                         _ = leaderboard.OpenAsync();
+                    }
+
+                    if (value is HallOfFameViewModel hallOfFame)
+                    {
+                        _ = hallOfFame.OpenAsync();
                     }
                 }
             }
@@ -107,11 +114,17 @@ namespace GameOn.ViewModels
                 back: () => CurrentViewModel = HomeVM,
                 play: StartSudoku);
 
-            LeaderboardVM = new LeaderboardViewModel(_scores, _leaderboard, Session, back: () => CurrentViewModel = HomeVM);
+            LeaderboardVM = new LeaderboardViewModel(_scores, _leaderboard, Session,
+                back: () => CurrentViewModel = HomeVM,
+                hallOfFame: () => CurrentViewModel = HallOfFameVM);
+
+            // Visible sans être connecté
+            HallOfFameVM = new HallOfFameViewModel(_scores);
 
             HomeCommand = new RelaisCommande(() => CurrentViewModel = HomeVM);
             GamesCommand = new RelaisCommande(() => CurrentViewModel = GameVM);
             LeaderboardCommand = new RelaisCommande(ShowLeaderboard);
+            HallOfFameCommand = new RelaisCommande(() => CurrentViewModel = HallOfFameVM);
             LoginCommand = new RelaisCommande(() => CurrentViewModel = LoginVM);
             SudokuCommand = new RelaisCommande(StartSudoku);
 
