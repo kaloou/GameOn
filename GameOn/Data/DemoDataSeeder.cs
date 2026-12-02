@@ -2,6 +2,7 @@
 using System.Text;
 using GameOn.Models;
 using GameOn.Models.Sudoku;
+using GameOn.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameOn.Data
@@ -40,9 +41,6 @@ namespace GameOn.Data
             "534678912", "672195348", "198342567", "859761423", "426853791",
             "713924856", "961537284", "287419635", "345286179"
         };
-
-        // Points du jour selon le sujet : 10, 6, 3, 1 pour les 4 plus rapides
-        private static readonly int[] PointsByRank = { 10, 6, 3, 1 };
 
         public static async Task SeedIfNeededAsync()
         {
@@ -90,7 +88,7 @@ namespace GameOn.Data
                     }
 
                     // Environ la moitié des joueurs jouent chaque défi
-                    var games = new List<(GameSession Session, Employee Player)>();
+                    var games = new List<GameSession>();
                     for (int i = 0; i < employees.Count; i++)
                     {
                         if (random.NextDouble() > 0.55) continue;
@@ -115,22 +113,15 @@ namespace GameOn.Data
                             CompletedAt = start + duration
                         };
                         context.GameSessions.Add(session);
-                        games.Add((session, employees[i]));
+                        games.Add(session);
                     }
 
-                    // Classement du défi par temps de résolution, puis points
-                    var ranking = games
-                        .OrderBy(g => g.Session.CompletedAt!.Value - g.Session.StartedAt)
-                        .ToList();
-
-                    for (int rank = 0; rank < ranking.Count; rank++)
+                    // Même classement que la clôture des vrais jours (10, 6, 3, 1)
+                    foreach (var (session, points) in ScoreService.Rank(games))
                     {
-                        var (session, player) = ranking[rank];
-                        int points = rank < PointsByRank.Length ? PointsByRank[rank] : 0;
-
                         context.GameScores.Add(new GameScore(0, ISOWeek.GetWeekOfYear(day), day, points)
                         {
-                            Employee = player,
+                            Employee = session.Employee,
                             GameId = SeedData.SudokuGameId,
                             GameSession = session
                         });

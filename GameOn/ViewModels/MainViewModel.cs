@@ -16,6 +16,7 @@ namespace GameOn.ViewModels
         private readonly AuthService _auth = new AuthService();
         private readonly GameSessionService _sessions = new GameSessionService();
         private readonly LeaderboardService _leaderboard = new LeaderboardService();
+        private readonly ScoreService _scores = new ScoreService();
 
         private readonly IDailyChallengeProvider _challenges = new DailyChallengeService();
 
@@ -59,6 +60,12 @@ namespace GameOn.ViewModels
                     {
                         _ = home.RefreshAsync();
                     }
+
+                    // Classement rechargé à chaque ouverture
+                    if (value is LeaderboardViewModel leaderboard)
+                    {
+                        _ = leaderboard.LoadAsync();
+                    }
                 }
             }
         }
@@ -91,14 +98,15 @@ namespace GameOn.ViewModels
                         viewGames: () => CurrentViewModel = GameVM,
                         play: StartSudoku,
                         viewLeaderboard: () => CurrentViewModel = LeaderboardVM,
-                        leaderboard: _leaderboard);
+                        leaderboard: _leaderboard,
+                        scores: _scores);
 
 
             GameVM = new GameViewModel(
                 back: () => CurrentViewModel = HomeVM,
                 play: StartSudoku);
 
-            LeaderboardVM = new LeaderboardViewModel(back: () => CurrentViewModel = HomeVM);
+            LeaderboardVM = new LeaderboardViewModel(_scores, back: () => CurrentViewModel = HomeVM);
 
             HomeCommand = new RelaisCommande(() => CurrentViewModel = HomeVM);
             GamesCommand = new RelaisCommande(() => CurrentViewModel = GameVM);
@@ -145,6 +153,18 @@ namespace GameOn.ViewModels
             }
         }
 
+        private async Task FinalizeScoresAsync()
+        {
+            try
+            {
+                await _scores.FinalizePastDaysAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Erreur dans le calcul des scores : {ex.Message}");
+            }
+        }
+
         // Lancement du Sudoku après sélection de la difficulté
         private async void StartSudoku()
         {
@@ -172,6 +192,9 @@ namespace GameOn.ViewModels
                                 "Accès refusé", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
+
+            // Premier joueur après minuit : clôture les scores des jours passés (en arrière-plan)
+            _ = FinalizeScoresAsync();
 
             DifficultyWindow window = new DifficultyWindow();
             window.Owner = Application.Current.MainWindow;

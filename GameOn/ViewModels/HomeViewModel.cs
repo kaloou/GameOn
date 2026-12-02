@@ -15,10 +15,11 @@ namespace GameOn.ViewModels
         public RelaisCommande PlayCommand { get; }
         public RelaisCommande LeaderboardCommand { get; }
         private readonly LeaderboardService leaderboard;
+        private readonly ScoreService scores;
 
         // Top 5 de la semaine (niveau Normal)
-        private List<PlayerRanking> weekTop = new();
-        public List<PlayerRanking> WeekTop
+        private List<LigneClassement> weekTop = new();
+        public List<LigneClassement> WeekTop
         {
             get => weekTop;
             private set { weekTop = value; OnPropertyChanged(); }
@@ -46,13 +47,14 @@ namespace GameOn.ViewModels
             $"Défi du {DateTime.Today.ToString("d MMMM", new CultureInfo("fr-CA"))}";
 
 
-        public HomeViewModel(Action viewGames, Action play, Action viewLeaderboard, LeaderboardService leaderboard)
+        public HomeViewModel(Action viewGames, Action play, Action viewLeaderboard, LeaderboardService leaderboard, ScoreService scores)
         {
             ViewGamesCommand = new RelaisCommande(viewGames);
             PlayCommand = new RelaisCommande(play);
             LeaderboardCommand = new RelaisCommande(viewLeaderboard);
 
             this.leaderboard = leaderboard;
+            this.scores = scores;
             _ = RefreshAsync();
         }
 
@@ -65,10 +67,13 @@ namespace GameOn.ViewModels
                 DateTime thisWeek = LeaderboardService.WeekStart(DateTime.Today);
                 DateTime lastWeek = thisWeek.AddDays(-7);
 
-                WeekTop = await leaderboard.GetWeekRankingAsync(thisWeek, Difficulty.MEDIUM, 5);
+                // Mêmes chiffres que la page Leaderboard (points du jour compris)
+                List<PlayerScore> week = await scores.GetLeaderboardAsync(SeedData.SudokuGameId, Difficulty.MEDIUM, thisWeek, DateTime.Today);
+                WeekTop = week.Take(5).Select((p, i) => LigneClassement.From(p, i + 1)).ToList();
 
                 // Grand gagnant de la semaine dernière
-                List<PlayerRanking> winner = await leaderboard.GetWeekRankingAsync(lastWeek, Difficulty.MEDIUM, 1);
+                List<LigneClassement> winner = (await scores.GetLeaderboardAsync(SeedData.SudokuGameId, Difficulty.MEDIUM, lastWeek, thisWeek.AddDays(-1)))
+                    .Take(1).Select((p, i) => LigneClassement.From(p, i + 1)).ToList();
                 if (winner.Count == 0)
                 {
                     LastWeekWinner = string.Empty;
