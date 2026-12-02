@@ -12,6 +12,17 @@ namespace GameOn.Services
         public static DateTime WeekStart(DateTime date)
             => ISOWeek.ToDateTime(ISOWeek.GetYear(date), ISOWeek.GetWeekOfYear(date), DayOfWeek.Monday);
 
+        // Départements de la compagnie qui ont accès à ce jeu
+        public async Task<List<string>> GetDepartmentNamesAsync(int companyId, int gameId)
+        {
+            using var context = new AppDbContext();
+            return await context.Departments
+                .Where(d => d.CompanyId == companyId && d.Games.Any(g => g.GameId == gameId))
+                .OrderBy(d => d.Name)
+                .Select(d => d.Name)
+                .ToListAsync();
+        }
+
         // Nombre de joueurs ayant commencé une partie aujourd'hui
         public async Task<int> CountPlayersTodayAsync(int gameId)
         {
