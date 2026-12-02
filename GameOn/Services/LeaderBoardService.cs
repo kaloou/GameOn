@@ -8,6 +8,7 @@ namespace GameOn.Services
     // Une ligne de classement 
     public record PlayerRanking(int Rank, string Initials, string Name, string Department, int Points);
 
+
     // Lecture des classements à partir des GameScore 
     public class LeaderboardService
     {
@@ -52,6 +53,33 @@ namespace GameOn.Services
                     r.Department,
                     r.Points))
                 .ToList();
+        }
+
+        // Nombre de joueurs ayant commencé une partie aujourd'hui
+        public async Task<int> CountPlayersTodayAsync(int gameId)
+        {
+            DateTime today = DateTime.Today;
+            DateTime tomorrow = today.AddDays(1);
+
+            using var context = new AppDbContext();
+            return await context.GameSessions
+                .Where(s => s.GameId == gameId && s.StartedAt >= today && s.StartedAt < tomorrow)
+                .Select(s => s.EmployeeId)
+                .Distinct()
+                .CountAsync();
+        }
+
+        // Nombre de grilles terminées aujourd'hui
+        public async Task<int> CountCompletedTodayAsync(int gameId)
+        {
+            DateTime today = DateTime.Today;
+            DateTime tomorrow = today.AddDays(1);
+
+            using var context = new AppDbContext();
+            return await context.GameSessions
+                .CountAsync(s => s.GameId == gameId
+                              && s.StartedAt >= today && s.StartedAt < tomorrow
+                              && s.Status == Status.COMPLETED);
         }
     }
 }

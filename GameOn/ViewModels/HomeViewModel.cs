@@ -1,10 +1,11 @@
 ﻿using GameOn.Commande;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Globalization;
+using GameOn.Data;
 using GameOn.Models;
 using GameOn.Services;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 
 namespace GameOn.ViewModels
 {
@@ -34,6 +35,17 @@ namespace GameOn.ViewModels
             private set { lastWeekWinner = value; OnPropertyChanged(); }
         }
 
+        private string todayActivityText = string.Empty;
+        public string TodayActivityText
+        {
+            get => todayActivityText;
+            private set { todayActivityText = value; OnPropertyChanged(); }
+        }
+
+        public string ChallengeDate =>
+            $"Défi du {DateTime.Today.ToString("d MMMM", new CultureInfo("fr-CA"))}";
+
+
         public HomeViewModel(Action viewGames, Action play, Action viewLeaderboard, LeaderboardService leaderboard)
         {
             ViewGamesCommand = new RelaisCommande(viewGames);
@@ -44,24 +56,44 @@ namespace GameOn.ViewModels
             _ = RefreshAsync();
         }
 
-        // Recharge le classement (au démarrage et à chaque retour sur l'accueil)
+        // Recharge les infos de l'accueil (au démarrage et à chaque retour sur l'accueil)
         public async Task RefreshAsync()
         {
             try
             {
+                // Top de la semaine (niveau Normal)
                 DateTime thisWeek = LeaderboardService.WeekStart(DateTime.Today);
                 DateTime lastWeek = thisWeek.AddDays(-7);
 
                 WeekTop = await leaderboard.GetWeekRankingAsync(thisWeek, Difficulty.MEDIUM, 5);
 
-                var winner = await leaderboard.GetWeekRankingAsync(lastWeek, Difficulty.MEDIUM, 1);
-                LastWeekWinner = winner.Count == 0
-                    ? string.Empty
-                    : $"👑 Grand gagnant semaine {ISOWeek.GetWeekOfYear(lastWeek)} : {winner[0].Name} · {winner[0].Points} pts";
+                // Grand gagnant de la semaine dernière
+                List<PlayerRanking> winner = await leaderboard.GetWeekRankingAsync(lastWeek, Difficulty.MEDIUM, 1);
+                if (winner.Count == 0)
+                {
+                    LastWeekWinner = string.Empty;
+                }
+                else
+                {
+                    LastWeekWinner = $"👑 Grand gagnant semaine {ISOWeek.GetWeekOfYear(lastWeek)} : {winner[0].Name} · {winner[0].Points} pts";
+                }
+
+                // Activité du jour (carte Sudoku du jour)
+                int players = await leaderboard.CountPlayersTodayAsync(SeedData.SudokuGameId);
+                int completed = await leaderboard.CountCompletedTodayAsync(SeedData.SudokuGameId);
+
+                if (players == 0)
+                {
+                    TodayActivityText = "Sois le premier à jouer aujourd'hui !";
+                }
+                else
+                {
+                    TodayActivityText = $"{players} joueur(s) aujourd'hui · {completed} grille(s) terminée(s)";
+                }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Classement de l'accueil indisponible : {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Infos de l'accueil indisponibles : {ex.Message}");
             }
         }
     }
