@@ -64,7 +64,7 @@ namespace GameOn.ViewModels
                     // Classement rechargé à chaque ouverture
                     if (value is LeaderboardViewModel leaderboard)
                     {
-                        _ = leaderboard.LoadAsync();
+                        _ = leaderboard.OpenAsync();
                     }
                 }
             }
@@ -97,20 +97,21 @@ namespace GameOn.ViewModels
             HomeVM = new HomeViewModel(
                         viewGames: () => CurrentViewModel = GameVM,
                         play: StartSudoku,
-                        viewLeaderboard: () => CurrentViewModel = LeaderboardVM,
+                        viewLeaderboard: ShowLeaderboard,
                         leaderboard: _leaderboard,
-                        scores: _scores);
+                        scores: _scores,
+                        session: Session);
 
 
             GameVM = new GameViewModel(
                 back: () => CurrentViewModel = HomeVM,
                 play: StartSudoku);
 
-            LeaderboardVM = new LeaderboardViewModel(_scores, back: () => CurrentViewModel = HomeVM);
+            LeaderboardVM = new LeaderboardViewModel(_scores, _leaderboard, Session, back: () => CurrentViewModel = HomeVM);
 
             HomeCommand = new RelaisCommande(() => CurrentViewModel = HomeVM);
             GamesCommand = new RelaisCommande(() => CurrentViewModel = GameVM);
-            LeaderboardCommand = new RelaisCommande(() => CurrentViewModel = LeaderboardVM);
+            LeaderboardCommand = new RelaisCommande(ShowLeaderboard);
             LoginCommand = new RelaisCommande(() => CurrentViewModel = LoginVM);
             SudokuCommand = new RelaisCommande(StartSudoku);
 
@@ -126,6 +127,7 @@ namespace GameOn.ViewModels
             {
                 if (e.PropertyName == nameof(SessionService.User))
                 {
+                    _ = HomeVM.RefreshAsync(); // le top de la semaine suit la compagnie du joueur
                     await UpdateAccessibleGamesAsync();
                 }
             };
@@ -151,6 +153,12 @@ namespace GameOn.ViewModels
                 // Base injoignable : on laisse le jeu affiché, StartSudoku affichera l'erreur au clic
                 GameVM.SudokuVisible = true;
             }
+        }
+
+        // Le classement de la compagnie n'est visible que connecté
+        private void ShowLeaderboard()
+        {
+            CurrentViewModel = Session.IsLoggedIn ? LeaderboardVM : LoginVM;
         }
 
         private async Task FinalizeScoresAsync()
