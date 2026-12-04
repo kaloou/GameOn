@@ -248,6 +248,38 @@ namespace GameOn.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GameOn.Models.Duel", b =>
+                {
+                    b.Property<int>("DuelId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("DuelId"));
+
+                    b.Property<int>("ChallengerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DailyChallengeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OpponentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("DuelId");
+
+                    b.HasIndex("DailyChallengeId");
+
+                    b.HasIndex("OpponentId");
+
+                    b.HasIndex("ChallengerId", "OpponentId", "DailyChallengeId")
+                        .IsUnique();
+
+                    b.ToTable("Duels");
+                });
+
             modelBuilder.Entity("GameOn.Models.Employee", b =>
                 {
                     b.Property<int>("EmployeeId")
@@ -458,6 +490,33 @@ namespace GameOn.Migrations
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GameOn.Models.Duel", b =>
+                {
+                    b.HasOne("GameOn.Models.Employee", "Challenger")
+                        .WithMany()
+                        .HasForeignKey("ChallengerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GameOn.Models.Sudoku.DailyChallenge", "DailyChallenge")
+                        .WithMany()
+                        .HasForeignKey("DailyChallengeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GameOn.Models.Employee", "Opponent")
+                        .WithMany()
+                        .HasForeignKey("OpponentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Challenger");
+
+                    b.Navigation("DailyChallenge");
+
+                    b.Navigation("Opponent");
                 });
 
             modelBuilder.Entity("GameOn.Models.Employee", b =>

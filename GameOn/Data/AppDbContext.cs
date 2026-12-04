@@ -9,6 +9,7 @@ namespace GameOn.Data
     public class AppDbContext : DbContext
     {
         // Une table par DbSet
+        public DbSet<Duel> Duels => Set<Duel>();
         public DbSet<Company> Companies => Set<Company>();
         public DbSet<Department> Departments => Set<Department>();
         public DbSet<Employee> Employees => Set<Employee>();
@@ -93,6 +94,15 @@ namespace GameOn.Data
                     department => department.HasOne<Department>().WithMany().HasForeignKey("DepartmentId"),
                     table => table.HasKey("DepartmentId", "GameId"));
 
+            // Duels, deux relations vers Employee
+            modelBuilder.Entity<Duel>(d =>
+            {
+                d.HasOne(x => x.Challenger).WithMany().HasForeignKey(x => x.ChallengerId);
+                d.HasOne(x => x.Opponent).WithMany().HasForeignKey(x => x.OpponentId);
+
+                // On ne défie pas deux fois la même personne sur le même défi
+                d.HasIndex(x => new { x.ChallengerId, x.OpponentId, x.DailyChallengeId }).IsUnique();
+            });
 
             // Le sujet exige de conserver toutes les données :
             // supprimer une ligne ne doit jamais effacer en cascade l'historique lié
