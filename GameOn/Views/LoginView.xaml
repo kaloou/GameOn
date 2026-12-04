@@ -12,7 +12,6 @@
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="300">
         <TextBlock Text="Login" FontSize="40" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,30"/>
 
-        <!-- TEMP : champs provisoires, à remplacer par l'équipe UI -->
         <TextBlock Text="Courriel" Foreground="White"/>
         <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,15"/>
 
@@ -21,7 +20,7 @@
 
         <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF6B6B" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-        <Button Content="Se connecter" Command="{Binding LoginCommand}" Padding="8" Margin="0,5"/>
+        <Button Content="Se connecter" Command="{Binding LoginCommand}" Padding="8" Margin="0,5" IsDefault="True"/>
         <Button Content="Inscription" Command="{Binding RegistrationCommand}" Padding="8" Margin="0,5"/>
     </StackPanel>
 </UserControl>
