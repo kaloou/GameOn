@@ -34,7 +34,7 @@
 
         <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF6B6B" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-        <Button Content="Créer mon compte" Command="{Binding RegisterCommand}" Padding="8" Margin="0,5"/>
-        <Button Content="Retour" Command="{Binding BackCommand}" Padding="8" Margin="0,5"/>
+        <Button Content="Créer mon compte" Command="{Binding RegisterCommand}" Padding="8" Margin="0,5" IsDefault="True"/>
+        <Button Content="Retour" Command="{Binding BackCommand}" Padding="8" Margin="0,5" IsCancel="True"/>
     </StackPanel>
 </UserControl>
