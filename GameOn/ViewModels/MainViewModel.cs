@@ -17,6 +17,7 @@ namespace GameOn.ViewModels
         private readonly GameSessionService _sessions = new GameSessionService();
         private readonly LeaderboardService _leaderboard = new LeaderboardService();
         private readonly ScoreService _scores = new ScoreService();
+        private readonly DuelService _duels = new DuelService();
 
         private readonly IDailyChallengeProvider _challenges = new DailyChallengeService();
 
@@ -227,7 +228,8 @@ namespace GameOn.ViewModels
                             difficulty: window.SelectedDifficulty,
                             session: Session,
                             sessions: _sessions,
-                            challenges: _challenges);
+                            challenges: _challenges,
+                            duels: _duels);
                 OnPropertyChanged(nameof(SudokuVM));
                 CurrentViewModel = SudokuVM;
             }

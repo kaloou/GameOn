@@ -13,6 +13,7 @@
              Loaded="UserControl_Loaded">
 
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
         <Style x:Key="CircularButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="45"/>
             <Setter Property="Height" Value="45"/>
@@ -285,6 +286,18 @@
                     Style="{StaticResource ConfirmButtonStyle}"
                     Height="50"
                     FontSize="15"/>
+
+            <!-- Duel : défier un collègue -->
+            <StackPanel Margin="0,25,0,0"
+                            Visibility="{Binding CanChallenge, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Défier un collègue" Foreground="White" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <ComboBox ItemsSource="{Binding Colleagues}" DisplayMemberPath="Label"
+                            SelectedItem="{Binding SelectedColleague}"/>
+                    <Button Content="Bats mon temps !" Command="{Binding ChallengeCommand}"
+                            Background="#F5B83D" Padding="8" Margin="0,8,0,0"/>
+                    <TextBlock Text="{Binding DuelMessage}" Foreground="#C8D2DC" FontSize="12"
+                            TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </StackPanel>
 
         </StackPanel>
     </Grid>
