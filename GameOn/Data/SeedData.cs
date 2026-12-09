@@ -11,6 +11,10 @@ namespace GameOn.Data
         // Id du jeu Sudoku dans la table Games 
         public const int SudokuGameId = 1;
 
+        // Jeux bonus : aucun score enregistré, mais le même accès par département que le Sudoku
+        public const int BattleRobotGameId = 2;
+        public const int BlackOpsGameId = 3;
+
         public static readonly string[] DepartmentNames =
         {
             "Gestion de projet",
@@ -52,11 +56,28 @@ namespace GameOn.Data
                 Rules = "Chaque ligne, chaque colonne et chaque bloc de 3x3 doit contenir les chiffres de 1 à 9 une seule fois."
             });
 
-            // Accès au Sudoku : départements 1 à 10 (compagnies 1 et 2).
+            modelBuilder.Entity<Models.Game>().HasData(
+                new
+                {
+                    GameId = BattleRobotGameId,
+                    Name = "Battle Robot",
+                    Description = "Duel de robots au tour par tour, à deux sur le même poste.",
+                    Rules = "Répartissez 10 points entre vie, armure, dégâts et dextérité, puis attaquez, défendez ou rechargez à chaque tour. Le premier robot détruit perd."
+                },
+                new
+                {
+                    GameId = BlackOpsGameId,
+                    Name = "Black Ops",
+                    Description = "Les zombies de Call of Duty: Black Ops, dans le navigateur.",
+                    Rules = "Survivez au plus grand nombre de manches face aux vagues de zombies."
+                });
+
+            // Accès aux jeux : départements 1 à 10 (compagnies 1 et 2).
             // Les départements 11 à 15 (compagnie 3) n'y ont pas accès : pour tester le refus.
+            int[] gameIds = { SudokuGameId, BattleRobotGameId, BlackOpsGameId };
             modelBuilder.Entity("DepartmentGames").HasData(
                 Enumerable.Range(1, 10)
-                    .Select(id => new { DepartmentId = id, GameId = SudokuGameId })
+                    .SelectMany(id => gameIds.Select(gameId => new { DepartmentId = id, GameId = gameId }))
                     .ToArray());
 
         }
