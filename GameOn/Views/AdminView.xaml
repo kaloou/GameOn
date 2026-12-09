@@ -1,0 +1,229 @@
+﻿<UserControl x:Class="GameOn.Views.AdminView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:GameOn.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800"
+             Background="#0F1E2B"
+             FontFamily="{StaticResource Police}">
+    <UserControl.Resources>
+
+        <!-- Style des boutons -->
+        <Style x:Key="AdminButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#254661"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="24,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.8"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+        <StackPanel Margin="60,35"
+                    MaxWidth="1100">
+
+            <!-- Titre de la page -->
+            <TextBlock Text="ADMINISTRATION"
+                       Foreground="#A9BACA"
+                       FontSize="13"
+                       FontWeight="Bold"/>
+
+            <TextBlock Text="Gestion des accès aux jeux"
+                       Foreground="#F6FDFF"
+                       FontSize="32"
+                       FontWeight="Bold"
+                       Margin="0,10,0,5"/>
+
+            <TextBlock Text="Configurez les jeux accessibles à chaque département."
+                       Foreground="#A9BACA"
+                       FontSize="15"
+                       Margin="0,0,0,30"/>
+
+            <!-- Sélection de l'entreprise -->
+            <TextBlock Text="Entreprise"
+                       Foreground="White"
+                       FontWeight="SemiBold"
+                       FontSize="15"
+                       Margin="0,0,0,10"/>
+
+            <ComboBox ItemsSource="{Binding Companies}"
+                      SelectedItem="{Binding SelectedCompany, Mode=TwoWay}"
+                      DisplayMemberPath="Name"
+                      IsEnabled="{Binding IsNotBusy}"
+                      Style="{StaticResource Liste}"
+                      Width="320"
+                      HorizontalAlignment="Left"
+                      Margin="0,0,0,25"/>
+
+            <!-- Tableau des autorisations -->
+            <Border Background="#182939"
+                    BorderBrush="#283949"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+
+                <!-- Permet de défiler si de nouveaux jeux sont ajoutés -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+
+                    <StackPanel IsEnabled="{Binding IsNotBusy}">
+
+                        <!-- En-tête du tableau -->
+                        <StackPanel Orientation="Horizontal">
+
+                            <TextBlock Text="DÉPARTEMENT"
+                                       Width="300"
+                                       Foreground="#A9BACA"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+
+                            <!-- Génère une colonne pour chaque jeu -->
+                            <ItemsControl ItemsSource="{Binding Games}">
+
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+
+                                        <TextBlock Text="{Binding Name}"
+                                                   Width="130"
+                                                   TextAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="#A9BACA"
+                                                   FontWeight="Bold"
+                                                   ToolTip="{Binding Name}"/>
+
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+
+                            </ItemsControl>
+
+                        </StackPanel>
+
+                        <!-- Génère une ligne pour chaque département -->
+                        <ItemsControl ItemsSource="{Binding Departments}"
+                                      Margin="0,15,0,0">
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+
+                                    <Border BorderBrush="#283949"
+                                            BorderThickness="0,1,0,0"
+                                            Padding="0,15">
+
+                                        <StackPanel Orientation="Horizontal">
+
+                                            <!-- Nom du département -->
+                                            <TextBlock
+                                                Text="{Binding DepartmentName}"
+                                                Width="300"
+                                                Foreground="#F6FDFF"
+                                                FontSize="15"
+                                                VerticalAlignment="Center"/>
+
+                                            <!-- Autorisations du département -->
+                                            <ItemsControl ItemsSource="{Binding Games}">
+
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+
+                                                        <Grid Width="130">
+
+                                                            <!-- Lie la case à l'autorisation -->
+                                                            <CheckBox
+                                                                IsChecked="{Binding IsAllowed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                Cursor="Hand"
+                                                                ToolTip="{Binding GameName}"/>
+
+                                                        </Grid>
+
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+
+                                            </ItemsControl>
+
+                                        </StackPanel>
+
+                                    </Border>
+
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+
+                        </ItemsControl>
+
+                    </StackPanel>
+
+                </ScrollViewer>
+
+            </Border>
+
+            <!-- Boutons de confirmation et d'annulation -->
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,25,0,0">
+
+                <Button Content="Annuler"
+                        Command="{Binding CancelCommand}"
+                        Background="#283949"
+                        Style="{StaticResource AdminButtonStyle}"
+                        Margin="0,0,15,0"/>
+
+                <Button Content="Enregistrer les modifications"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource AdminButtonStyle}"/>
+
+            </StackPanel>
+
+            <!-- Résultat du chargement ou de l'enregistrement -->
+            <TextBlock Text="{Binding Message}"
+                       Foreground="#A9BACA"
+                       TextAlignment="Right"
+                       TextWrapping="Wrap"
+                       Margin="0,15,0,0"/>
+
+        </StackPanel>
+
+    </ScrollViewer>
+</UserControl>

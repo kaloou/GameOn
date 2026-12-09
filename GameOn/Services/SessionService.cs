@@ -21,12 +21,14 @@ namespace GameOn.Services
                 OnPropertyChanged(nameof(IsLoggedIn));
                 OnPropertyChanged(nameof(IsLoggedOut));
                 OnPropertyChanged(nameof(DisplayName));
+                OnPropertyChanged(nameof(IsAdmin));
             }
         }
 
         public bool IsLoggedIn => User != null;
         public bool IsLoggedOut => User == null;
         public string DisplayName => User == null ? "" : $"{User.Firstname} {User.Lastname}";
+        public bool IsAdmin => User?.Role == Role.ADMIN;
 
         public void Open(Employee employee) => User = employee;
         public void Close() => User = null;

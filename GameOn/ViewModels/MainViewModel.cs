@@ -22,6 +22,9 @@ namespace GameOn.ViewModels
 
         private readonly IDailyChallengeProvider _challenges = new DailyChallengeService();
 
+        private readonly AdminService admin;
+        public SessionService Session { get; } = new SessionService();
+
         private BaseViewModel _currentViewModel;
 
         public LoginViewModel LoginVM { get; }
@@ -31,8 +34,7 @@ namespace GameOn.ViewModels
         public LeaderboardViewModel LeaderboardVM { get; }
         public HallOfFameViewModel HallOfFameVM { get; }
         public SudokuViewModel? SudokuVM { get; private set; }
-
-        public SessionService Session { get; } = new SessionService();
+        public AdminViewModel AdminVM { get; }
 
         public RelaisCommande LogoutCommand { get; }
         public RelaisCommande HomeCommand { get; }
@@ -40,6 +42,7 @@ namespace GameOn.ViewModels
         public RelaisCommande LeaderboardCommand { get; }
         public RelaisCommande HallOfFameCommand { get; }
         public RelaisCommande LoginCommand { get; }
+        public RelaisCommande AdminCommand { get; }
 
         public RelaisCommande SudokuCommand { get; }
 
@@ -49,33 +52,46 @@ namespace GameOn.ViewModels
             get => _currentViewModel;
             set
             {
-                if (value != null && value != _currentViewModel)
+                if (value is not AdminViewModel || Session.IsAdmin)
                 {
-                    // On quitte une partie de Sudoku : sauvegarde de l'état final
-                    if (_currentViewModel is SudokuViewModel game)
+                    if (value != null && value != _currentViewModel)
                     {
-                        _ = game.QuitAsync();
-                    }
+                        // On quitte une partie de Sudoku : sauvegarde de l'état final
+                        if (_currentViewModel is SudokuViewModel game)
+                        {
+                            _ = game.QuitAsync();
+                        }
 
-                    _currentViewModel = value;
-                    OnPropertyChanged();
+                        _currentViewModel = value;
+                        OnPropertyChanged();
 
-                    if (value is HomeViewModel home)
-                    {
-                        _ = home.RefreshAsync();
-                    }
+                        if (value is HomeViewModel home)
+                        {
+                            _ = home.RefreshAsync();
+                        }
 
-                    // Classement rechargé à chaque ouverture
-                    if (value is LeaderboardViewModel leaderboard)
-                    {
-                        _ = leaderboard.OpenAsync();
-                    }
+                        // Classement rechargé à chaque ouverture
+                        if (value is LeaderboardViewModel leaderboard)
+                        {
+                            _ = leaderboard.OpenAsync();
+                        }
 
-                    if (value is HallOfFameViewModel hallOfFame)
-                    {
-                        _ = hallOfFame.OpenAsync();
+                        if (value is HallOfFameViewModel hallOfFame)
+                        {
+                            _ = hallOfFame.OpenAsync();
+                        }
+
+                        if (value is AdminViewModel admin)
+                        {
+                            _ = admin.OpenAsync();
+                        }
+
+                        if (value is GameViewModel)
+                        {
+                            _ = UpdateAccessibleGamesAsync();
+                        }
                     }
-                }
+                }                
             }
         }
 
@@ -90,6 +106,11 @@ namespace GameOn.ViewModels
 
         public MainViewModel()
         {
+            admin = new AdminService(Session);
+
+            AdminVM = new AdminViewModel(admin, Session, UpdateAccessibleGamesAsync);
+
+            AdminCommand = new RelaisCommande(() => CurrentViewModel = AdminVM, () => Session.IsAdmin);
 
             LoginVM = new LoginViewModel(
                         _auth,
