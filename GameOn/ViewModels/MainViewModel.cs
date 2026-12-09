@@ -7,6 +7,7 @@ using GameOn.Views;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Text;
 using System.Windows;
 
@@ -136,7 +137,8 @@ namespace GameOn.ViewModels
             GameVM = new GameViewModel(
                 back: () => CurrentViewModel = HomeVM,
                 play: StartSudoku,
-                battleRobot: StartBattleRobot);
+                battleRobot: StartBattleRobot,
+                blackOps: StartBlackOps);
 
             LeaderboardVM = new LeaderboardViewModel(_scores, _leaderboard, Session,
                 back: () => CurrentViewModel = HomeVM,
@@ -172,23 +174,26 @@ namespace GameOn.ViewModels
             _currentViewModel = HomeVM;
         }
 
-        // Déconnecté : le Sudoku reste visible (cliquer renvoie vers la connexion)
+        // Déconnecté : les jeux restent visibles (cliquer renvoie vers la connexion)
         private async Task UpdateAccessibleGamesAsync()
         {
             if (!Session.IsLoggedIn)
             {
-                GameVM.SudokuVisible = true;
+                GameVM.SudokuVisible = GameVM.BattleRobotVisible = GameVM.BlackOpsVisible = true;
                 return;
             }
 
             try
             {
-                GameVM.SudokuVisible = await _sessions.IsAccessibleAsync(Session.User!.DepartmentId, SeedData.SudokuGameId);
+                int departmentId = Session.User!.DepartmentId;
+                GameVM.SudokuVisible = await _sessions.IsAccessibleAsync(departmentId, SeedData.SudokuGameId);
+                GameVM.BattleRobotVisible = await _sessions.IsAccessibleAsync(departmentId, SeedData.BattleRobotGameId);
+                GameVM.BlackOpsVisible = await _sessions.IsAccessibleAsync(departmentId, SeedData.BlackOpsGameId);
             }
             catch (Exception)
             {
-                // Base injoignable : on laisse le jeu affiché, StartSudoku affichera l'erreur au clic
-                GameVM.SudokuVisible = true;
+                // Base injoignable : on laisse les jeux affichés, le clic affichera l'erreur
+                GameVM.SudokuVisible = GameVM.BattleRobotVisible = GameVM.BlackOpsVisible = true;
             }
         }
 
@@ -210,33 +215,38 @@ namespace GameOn.ViewModels
             }
         }
 
-        // Lancement du Sudoku après sélection de la difficulté
-        private async void StartSudoku()
+        // Tout jeu demande d'être connecté, et accessible au département du joueur
+        private async Task<bool> CanPlayAsync(int gameId, string gameName)
         {
             if (!Session.IsLoggedIn)
             {
                 CurrentViewModel = LoginVM;
-                return;
+                return false;
             }
 
-            // Le Sudoku doit être accessible au département du joueur
             bool accessible;
             try
             {
-                accessible = await _sessions.IsAccessibleAsync(Session.User!.DepartmentId, SeedData.SudokuGameId);
+                accessible = await _sessions.IsAccessibleAsync(Session.User!.DepartmentId, gameId);
             }
             catch (Exception)
             {
                 MessageBox.Show("Connexion à la base de données impossible. Réessayez plus tard.");
-                return;
+                return false;
             }
 
             if (!accessible)
             {
-                MessageBox.Show("Le Sudoku n'est pas disponible pour votre département.",
+                MessageBox.Show($"{gameName} n'est pas disponible pour votre département.",
                                 "Accès refusé", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
             }
+            return accessible;
+        }
+
+        // Lancement du Sudoku après sélection de la difficulté
+        private async void StartSudoku()
+        {
+            if (!await CanPlayAsync(SeedData.SudokuGameId, "Le Sudoku")) return;
 
             // Premier joueur après minuit : clôture les scores des jours passés (en arrière-plan)
             _ = FinalizeScoresAsync();
@@ -258,13 +268,9 @@ namespace GameOn.ViewModels
         }
 
         // Battle Robot : jeu console d'un autre dépôt, lancé en duel local (pas de score enregistré)
-        private void StartBattleRobot()
+        private async void StartBattleRobot()
         {
-            if (!Session.IsLoggedIn)
-            {
-                CurrentViewModel = LoginVM;
-                return;
-            }
+            if (!await CanPlayAsync(SeedData.BattleRobotGameId, "Battle Robot")) return;
 
             try
             {
@@ -273,6 +279,23 @@ namespace GameOn.ViewModels
             catch (Win32Exception)
             {
                 MessageBox.Show("Battle Robot est introuvable : lancez \"git submodule update --init\" puis recompilez la solution.");
+            }
+        }
+
+        // Black Ops : jeu navigateur, ouvert dans le navigateur par défaut (pas de score enregistré)
+        private const string BlackOpsUrl = "https://vel.gg/bsz";
+
+        private async void StartBlackOps()
+        {
+            if (!await CanPlayAsync(SeedData.BlackOpsGameId, "Black Ops")) return;
+
+            try
+            {
+                Process.Start(new ProcessStartInfo(BlackOpsUrl) { UseShellExecute = true });
+            }
+            catch (Win32Exception)
+            {
+                MessageBox.Show("Impossible d'ouvrir le navigateur.");
             }
         }
 

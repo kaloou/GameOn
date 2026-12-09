@@ -44,8 +44,28 @@ namespace GameOn.Migrations
                         },
                         new
                         {
+                            DepartmentId = 1,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 1,
+                            GameId = 3
+                        },
+                        new
+                        {
                             DepartmentId = 2,
                             GameId = 1
+                        },
+                        new
+                        {
+                            DepartmentId = 2,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 2,
+                            GameId = 3
                         },
                         new
                         {
@@ -54,8 +74,28 @@ namespace GameOn.Migrations
                         },
                         new
                         {
+                            DepartmentId = 3,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 3,
+                            GameId = 3
+                        },
+                        new
+                        {
                             DepartmentId = 4,
                             GameId = 1
+                        },
+                        new
+                        {
+                            DepartmentId = 4,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 4,
+                            GameId = 3
                         },
                         new
                         {
@@ -64,8 +104,28 @@ namespace GameOn.Migrations
                         },
                         new
                         {
+                            DepartmentId = 5,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 5,
+                            GameId = 3
+                        },
+                        new
+                        {
                             DepartmentId = 6,
                             GameId = 1
+                        },
+                        new
+                        {
+                            DepartmentId = 6,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 6,
+                            GameId = 3
                         },
                         new
                         {
@@ -74,8 +134,28 @@ namespace GameOn.Migrations
                         },
                         new
                         {
+                            DepartmentId = 7,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 7,
+                            GameId = 3
+                        },
+                        new
+                        {
                             DepartmentId = 8,
                             GameId = 1
+                        },
+                        new
+                        {
+                            DepartmentId = 8,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 8,
+                            GameId = 3
                         },
                         new
                         {
@@ -84,8 +164,28 @@ namespace GameOn.Migrations
                         },
                         new
                         {
+                            DepartmentId = 9,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 9,
+                            GameId = 3
+                        },
+                        new
+                        {
                             DepartmentId = 10,
                             GameId = 1
+                        },
+                        new
+                        {
+                            DepartmentId = 10,
+                            GameId = 2
+                        },
+                        new
+                        {
+                            DepartmentId = 10,
+                            GameId = 3
                         });
                 });
 
@@ -325,6 +425,20 @@ namespace GameOn.Migrations
                             Description = "Remplissez la grille de 9x9 avec les chiffres de 1 à 9.",
                             Name = "Sudoku",
                             Rules = "Chaque ligne, chaque colonne et chaque bloc de 3x3 doit contenir les chiffres de 1 à 9 une seule fois."
+                        },
+                        new
+                        {
+                            GameId = 2,
+                            Description = "Duel de robots au tour par tour, à deux sur le même poste.",
+                            Name = "Battle Robot",
+                            Rules = "Répartissez 10 points entre vie, armure, dégâts et dextérité, puis attaquez, défendez ou rechargez à chaque tour. Le premier robot détruit perd."
+                        },
+                        new
+                        {
+                            GameId = 3,
+                            Description = "Les zombies de Call of Duty: Black Ops, dans le navigateur.",
+                            Name = "Black Ops",
+                            Rules = "Survivez au plus grand nombre de manches face aux vagues de zombies."
                         });
                 });
 
