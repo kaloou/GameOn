@@ -105,9 +105,51 @@ namespace GameOn.ViewModels
             }
         }
 
+        // ===== Duel =====
+        private readonly DuelService duels;
+
+        // Collègues qu'on peut défier (chargés une fois la grille terminée)
+        private List<ColleagueOption> colleagues = new();
+        public List<ColleagueOption> Colleagues
+        {
+            get => colleagues;
+            private set
+            {
+                colleagues = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(CanChallenge));
+            }
+        }
+
+        private ColleagueOption? selectedColleague;
+        public ColleagueOption? SelectedColleague
+        {
+            get => selectedColleague;
+            set { selectedColleague = value; OnPropertyChanged(); }
+        }
+
+        // Message après l'envoi (succès ou refus)
+        private string duelMessage = string.Empty;
+        public string DuelMessage
+        {
+            get => duelMessage;
+            private set { duelMessage = value; OnPropertyChanged(); }
+        }
+
+        public bool CanChallenge => IsFinished && !IsCasual && Colleagues.Count > 0;
+
+        // En casual, on peut demander des réponses : un duel ne serait pas équitable
+        private bool IsCasual =>
+            difficulty == Difficulty.EASY_CASUAL
+            || difficulty == Difficulty.MEDIUM_CASUAL
+            || difficulty == Difficulty.HARD_CASUAL;
+
+        public RelaisCommande ChallengeCommand { get; }
+
+
         // Initialisation des cases, du moteur sudoku et de la commande de retour
         public SudokuViewModel(Action back, Difficulty difficulty, SessionService session,
-                       GameSessionService sessions, IDailyChallengeProvider challenges)
+               GameSessionService sessions, IDailyChallengeProvider challenges, DuelService duels)
         {
             Cells = new ObservableCollection<SudokuCell>();
             sudokuEngine = new SudokuEngine();
@@ -116,6 +158,12 @@ namespace GameOn.ViewModels
             this.sessions = sessions;
             this.difficulty = difficulty;
             this.challenges = challenges;
+
+            this.duels = duels;
+
+            ChallengeCommand = new RelaisCommande(
+                async () => await SendChallengeAsync(),
+                () => SelectedColleague != null);
 
             // Actualisation du chrono chaque seconde
             timer.Tick += (sender, e) =>
@@ -386,6 +434,11 @@ namespace GameOn.ViewModels
             {
                 cell.IsEditable = false;
             }
+
+            // Grille terminée : on peut maintenant défier un collègue
+            OnPropertyChanged(nameof(CanChallenge));
+            _ = LoadColleaguesAsync();
+
         }
 
         // Ajoute une case à la grille et écoute ses changements (valeur et notes)
@@ -542,5 +595,42 @@ namespace GameOn.ViewModels
                 System.Diagnostics.Debug.WriteLine($"Erreur dans la génération des défis de demain : {ex.Message}");
             }
         }
+
+        // ===== Duel "Bats mon temps" =====
+
+        private async Task LoadColleaguesAsync()
+        {
+            if (IsCasual) return;
+
+            try
+            {
+                Colleagues = await duels.GetColleaguesAsync(session.User!.EmployeeId, SeedData.SudokuGameId);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Collègues indisponibles : {ex.Message}");
+            }
+        }
+
+        private async Task SendChallengeAsync()
+        {
+            if (SelectedColleague == null || challenge == null) return;
+
+            try
+            {
+                await duels.SendDuelAsync(session.User!.EmployeeId, SelectedColleague.EmployeeId, challenge.ChallengeId);
+                DuelMessage = "Défi envoyé ! Il le verra sur son accueil.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Refus prévus par DuelService (déjà défié, grille non terminée...)
+                DuelMessage = ex.Message;
+            }
+            catch (Exception)
+            {
+                DuelMessage = "Connexion à la base de données impossible. Réessayez plus tard.";
+            }
+        }
+
     }
 }

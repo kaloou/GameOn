@@ -47,8 +47,26 @@ namespace GameOn.ViewModels
         public string ChallengeDate =>
             $"Défi du {DateTime.Today.ToString("d MMMM", new CultureInfo("fr-CA"))}";
 
+        private readonly DuelService duels;
 
-        public HomeViewModel(Action viewGames, Action play, Action viewLeaderboard, LeaderboardService leaderboard, ScoreService scores, SessionService session)
+        private List<DuelInfo> myDuels = new();
+        public List<DuelInfo> MyDuels
+        {
+            get => myDuels;
+            private set { myDuels = value; OnPropertyChanged(); }
+        }
+
+        // Message quand il n'y a rien à afficher
+        private string duelsHint = string.Empty;
+        public string DuelsHint
+        {
+            get => duelsHint;
+            private set { duelsHint = value; OnPropertyChanged(); }
+        }
+
+
+        public HomeViewModel(Action viewGames, Action play, Action viewLeaderboard, LeaderboardService leaderboard, 
+            ScoreService scores, SessionService session, DuelService duels)
         {
             ViewGamesCommand = new RelaisCommande(viewGames);
             PlayCommand = new RelaisCommande(play);
@@ -57,6 +75,7 @@ namespace GameOn.ViewModels
             this.leaderboard = leaderboard;
             this.scores = scores;
             this.session = session;
+            this.duels = duels; 
             _ = RefreshAsync();
         }
 
@@ -109,6 +128,27 @@ namespace GameOn.ViewModels
                 {
                     TodayActivityText = $"{players} joueur(s) aujourd'hui · {completed} grille(s) terminée(s)";
                 }
+
+                // Mes duels
+                if (session.User == null)
+                {
+                    MyDuels = new();
+                    DuelsHint = "Connecte-toi pour voir tes duels.";
+                }
+                else
+                {
+                    MyDuels = await duels.GetDuelsAsync(session.User.EmployeeId);
+
+                    if (MyDuels.Count == 0)
+                    {
+                        DuelsHint = "Aucun duel pour l'instant. Termine le Sudoku du jour et défie un collègue !";
+                    }
+                    else
+                    {
+                        DuelsHint = string.Empty;
+                    }
+                }
+
             }
             catch (Exception ex)
             {
