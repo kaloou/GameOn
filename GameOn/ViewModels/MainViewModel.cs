@@ -108,7 +108,8 @@ namespace GameOn.ViewModels
                         viewLeaderboard: ShowLeaderboard,
                         leaderboard: _leaderboard,
                         scores: _scores,
-                        session: Session);
+                        session: Session,
+                        duels: _duels);
 
 
             GameVM = new GameViewModel(

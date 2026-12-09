@@ -41,7 +41,7 @@ namespace GameOn.Views
             }
 
             closeAllowed = true;
-            Close();
+            //Close();
         }
 
     }
