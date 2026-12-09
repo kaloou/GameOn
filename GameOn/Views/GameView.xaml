@@ -65,7 +65,8 @@
                 </Border>
 
                 <!-- BATTLE ROBOT : jeu console d'un autre dépôt, lancé en duel local (deux consoles) -->
-                <Border Style="{StaticResource CarteJeu}" Cursor="Hand">
+                <Border Style="{StaticResource CarteJeu}" Cursor="Hand"
+                        Visibility="{Binding BattleRobotVisible, Converter={StaticResource BoolToVisibility}}">
                     <Border.Background>
                         <ImageBrush ImageSource="/Assets/images/BattleRobotBanner.png" Stretch="UniformToFill"/>
                     </Border.Background>
@@ -76,6 +77,22 @@
                     <Border VerticalAlignment="Bottom" Background="#E60F1E2B"
                             CornerRadius="0,0,12,12" Padding="16,12">
                         <TextBlock Text="Duel local · 2 joueurs" Foreground="#C8D2DC" FontSize="13"/>
+                    </Border>
+                </Border>
+
+                <!-- BLACK OPS : jeu navigateur, ouvert dans le navigateur par défaut -->
+                <Border Style="{StaticResource CarteJeu}" Cursor="Hand"
+                        Visibility="{Binding BlackOpsVisible, Converter={StaticResource BoolToVisibility}}">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/images/BlackOpsBanner.jpg" Stretch="UniformToFill"/>
+                    </Border.Background>
+                    <Border.InputBindings>
+                        <MouseBinding MouseAction="LeftClick" Command="{Binding BlackOpsCommand}"/>
+                    </Border.InputBindings>
+
+                    <Border VerticalAlignment="Bottom" Background="#E60F1E2B"
+                            CornerRadius="0,0,12,12" Padding="16,12">
+                        <TextBlock Text="Jeu navigateur" Foreground="#C8D2DC" FontSize="13"/>
                     </Border>
                 </Border>
 
