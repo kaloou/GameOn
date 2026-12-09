@@ -1,4 +1,10 @@
 <Solution>
+  <Folder Name="/BattleRobot/">
+    <Project Path="external/BattleRobot-solo/BattleRobot-solo/BattleRobot-solo-client/BattleRobot-solo-client.csproj" />
+    <Project Path="external/BattleRobot-solo/BattleRobot-solo/BattleRobot-solo-core/BattleRobot-solo-core.csproj" />
+    <Project Path="external/BattleRobot-solo/BattleRobot-solo/BattleRobot-solo-server/BattleRobot-solo-server.csproj" />
+    <Project Path="external/BattleRobot-solo/BattleRobot-solo/BattleRobot-solo-tests/BattleRobot-solo-tests.csproj" />
+  </Folder>
   <Project Path="GameOn.Tests/GameOn.Tests.csproj" />
-  <Project Path="GameOn/GameOn.csproj" />
+  <Project Path="GameOn/GameOn.csproj" DefaultStartup="true" />
 </Solution>
