@@ -7,6 +7,7 @@ namespace GameOn.ViewModels
     {
         public RelaisCommande BackCommand { get; }
         public RelaisCommande PlayCommand { get; }
+        public RelaisCommande BattleRobotCommand { get; }
 
         public string RemainingTime => (DateTime.Today.AddDays(1) - DateTime.Now).ToString(@"hh\:mm\:ss");
         public double DayProgress => DateTime.Now.TimeOfDay.TotalDays;
@@ -19,10 +20,11 @@ namespace GameOn.ViewModels
             set { sudokuVisible = value; OnPropertyChanged(); }
         }
 
-        public GameViewModel(Action back, Action play)
+        public GameViewModel(Action back, Action play, Action battleRobot)
         {
             BackCommand = new RelaisCommande(back);
             PlayCommand = new RelaisCommande(play);
+            BattleRobotCommand = new RelaisCommande(battleRobot);
 
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             timer.Tick += (_, _) => OnAllPropertiesChanged();

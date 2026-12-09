@@ -1,10 +1,12 @@
 ﻿using GameOn.Commande;
 using GameOn.Data;
+using GameOn.Games.BattleRobot;
 using GameOn.Models.Sudoku;
 using GameOn.Services;
 using GameOn.Views;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Text;
 using System.Windows;
 
@@ -112,7 +114,8 @@ namespace GameOn.ViewModels
 
             GameVM = new GameViewModel(
                 back: () => CurrentViewModel = HomeVM,
-                play: StartSudoku);
+                play: StartSudoku,
+                battleRobot: StartBattleRobot);
 
             LeaderboardVM = new LeaderboardViewModel(_scores, _leaderboard, Session,
                 back: () => CurrentViewModel = HomeVM,
@@ -230,6 +233,25 @@ namespace GameOn.ViewModels
                             challenges: _challenges);
                 OnPropertyChanged(nameof(SudokuVM));
                 CurrentViewModel = SudokuVM;
+            }
+        }
+
+        // Battle Robot : jeu console d'un autre dépôt, lancé en duel local (pas de score enregistré)
+        private void StartBattleRobot()
+        {
+            if (!Session.IsLoggedIn)
+            {
+                CurrentViewModel = LoginVM;
+                return;
+            }
+
+            try
+            {
+                BattleRobotLauncher.StartLocalDuel();
+            }
+            catch (Win32Exception)
+            {
+                MessageBox.Show("Battle Robot est introuvable : lancez \"git submodule update --init\" puis recompilez la solution.");
             }
         }
 
