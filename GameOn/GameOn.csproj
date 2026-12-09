@@ -21,4 +21,10 @@
     <PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
   </ItemGroup>
 
+  <!-- Battle Robot (sous-module git external/BattleRobot-solo) : compilé avec GameOn, ses deux exécutables console sont copiés à côté de GameOn.exe -->
+  <ItemGroup>
+    <ProjectReference Include="..\external\BattleRobot-solo\BattleRobot-solo\BattleRobot-solo-server\BattleRobot-solo-server.csproj" />
+    <ProjectReference Include="..\external\BattleRobot-solo\BattleRobot-solo\BattleRobot-solo-client\BattleRobot-solo-client.csproj" />
+  </ItemGroup>
+
 </Project>

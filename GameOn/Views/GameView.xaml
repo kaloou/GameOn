@@ -64,30 +64,19 @@
                     </Border>
                 </Border>
 
-                <!-- BATTLE ROBOT : à venir, couleurs atténuées comme sur la maquette -->
-                <Border Style="{StaticResource CarteJeu}">
+                <!-- BATTLE ROBOT : jeu console d'un autre dépôt, lancé en duel local (deux consoles) -->
+                <Border Style="{StaticResource CarteJeu}" Cursor="Hand">
                     <Border.Background>
                         <ImageBrush ImageSource="/Assets/images/BattleRobotBanner.png" Stretch="UniformToFill"/>
                     </Border.Background>
-                    <Grid>
-                        <!-- calque noir et blanc à moitié transparent : désature sans tout griser -->
-                        <Border CornerRadius="11" Opacity="0.5">
-                            <Border.Background>
-                                <ImageBrush Stretch="UniformToFill">
-                                    <ImageBrush.ImageSource>
-                                        <FormatConvertedBitmap DestinationFormat="Gray8">
-                                            <FormatConvertedBitmap.Source>
-                                                <BitmapImage UriSource="/Assets/images/BattleRobotBanner.png"/>
-                                            </FormatConvertedBitmap.Source>
-                                        </FormatConvertedBitmap>
-                                    </ImageBrush.ImageSource>
-                                </ImageBrush>
-                            </Border.Background>
-                        </Border>
-                        <!-- léger assombrissement -->
-                        <Border CornerRadius="11" Background="#330F1E2B"/>
-                        <ContentControl Content="{StaticResource BadgeAVenir}"/>
-                    </Grid>
+                    <Border.InputBindings>
+                        <MouseBinding MouseAction="LeftClick" Command="{Binding BattleRobotCommand}"/>
+                    </Border.InputBindings>
+
+                    <Border VerticalAlignment="Bottom" Background="#E60F1E2B"
+                            CornerRadius="0,0,12,12" Padding="16,12">
+                        <TextBlock Text="Duel local · 2 joueurs" Foreground="#C8D2DC" FontSize="13"/>
+                    </Border>
                 </Border>
 
                 <!-- GTA : à venir, couleurs atténuées comme sur la maquette -->

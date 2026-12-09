@@ -1,0 +1,3 @@
+[submodule "external/BattleRobot-solo"]
+	path = external/BattleRobot-solo
+	url = https://github.com/kaloou/BattleRobot-solo.git
