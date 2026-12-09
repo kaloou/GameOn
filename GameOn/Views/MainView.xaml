@@ -12,7 +12,6 @@
 
 
     <Window.Resources>
-
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
 
         <DataTemplate DataType="{x:Type vm:LoginViewModel}">
@@ -35,6 +34,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:SudokuViewModel}">
             <local:SudokuView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AdminViewModel}">
+            <local:AdminView/>
         </DataTemplate>
 
 
@@ -71,6 +73,14 @@
 
                 <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}"
                         Command="{Binding HallOfFameCommand}" Content="Hall of Fame"/>
+
+                <!-- Onglet visible uniquement pour les administrateurs -->
+                <Button DockPanel.Dock="Left"
+                        Style="{StaticResource LienNav}"
+                        Command="{Binding AdminCommand}"
+                        Content="Administration"
+                        Visibility="{Binding Session.IsAdmin, 
+                            Converter={StaticResource BoolToVisibility}}"/>
 
                 <!-- Déconnecté : bouton Login -->
                 <Button DockPanel.Dock="Right" Command="{Binding LoginCommand}"
