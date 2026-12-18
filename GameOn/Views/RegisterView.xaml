@@ -9,30 +9,60 @@
              mc:Ignorable="d" 
              d:DesignHeight="550" d:DesignWidth="800">
 
+    <UserControl.Resources>
+        <!-- Message d'erreur sous un champ : caché quand il est vide -->
+        <Style x:Key="FieldError" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF6B6B"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="300">
         <TextBlock Text="Register" FontSize="40" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,10"/>
 
+        <!-- Courriel -->
         <TextBlock Text="Courriel professionnel" Foreground="White"/>
-        <TextBox Text="{Binding Email}" Margin="0,5,0,5"/>
-        <TextBlock Text="{Binding CompanyName}" Foreground="#8AD48A" Margin="0,0,0,15"/>
+        <TextBox Text="{Binding Email}" MaxLength="{Binding EmailMaxLength}" Margin="0,5,0,0"/>
+        <TextBlock Text="{Binding EmailError}" Style="{StaticResource FieldError}"/>
+        <TextBlock Text="{Binding CompanyName}" Foreground="#8AD48A" Margin="0,2,0,12"/>
 
+        <!-- Département -->
         <TextBlock Text="Département" Foreground="White"/>
         <ComboBox ItemsSource="{Binding Departments}" DisplayMemberPath="Name"
-              SelectedItem="{Binding SelectedDepartment}" Margin="0,5,0,15"/>
+                  SelectedItem="{Binding SelectedDepartment}" Margin="0,5,0,12"/>
 
+        <!-- Prénom -->
         <TextBlock Text="Prénom" Foreground="White"/>
-        <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,15"/>
+        <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}"
+                 MaxLength="{Binding NameMaxLength}" Margin="0,5,0,0"/>
+        <TextBlock Text="{Binding FirstNameError}" Style="{StaticResource FieldError}"/>
 
-        <TextBlock Text="Nom" Foreground="White"/>
-        <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,15"/>
+        <!-- Nom -->
+        <TextBlock Text="Nom" Foreground="White" Margin="0,12,0,0"/>
+        <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}"
+                 MaxLength="{Binding NameMaxLength}" Margin="0,5,0,0"/>
+        <TextBlock Text="{Binding LastNameError}" Style="{StaticResource FieldError}"/>
 
-        <TextBlock Text="Mot de passe (8 caractères min.)" Foreground="White"/>
-        <PasswordBox PasswordChanged="Password_PasswordChanged" Margin="0,5,0,15"/>
+        <!-- Mot de passe -->
+        <TextBlock Text="Mot de passe (8 à 64 caractères, au moins une lettre et un chiffre)"
+                   Foreground="White" TextWrapping="Wrap" Margin="0,12,0,0"/>
+        <PasswordBox x:Name="PasswordInput" PasswordChanged="Password_PasswordChanged" Margin="0,5,0,0"/>
+        <TextBlock Text="{Binding PasswordError}" Style="{StaticResource FieldError}"/>
 
-        <TextBlock Text="Confirmer le mot de passe" Foreground="White"/>
-        <PasswordBox PasswordChanged="Confirmation_PasswordChanged" Margin="0,5,0,15"/>
+        <!-- Confirmation -->
+        <TextBlock Text="Confirmer le mot de passe" Foreground="White" Margin="0,12,0,0"/>
+        <PasswordBox x:Name="ConfirmInput" PasswordChanged="Confirmation_PasswordChanged" Margin="0,5,0,0"/>
+        <TextBlock Text="{Binding ConfirmPasswordError}" Style="{StaticResource FieldError}"/>
 
-        <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF6B6B" TextWrapping="Wrap" Margin="0,0,0,10"/>
+        <!-- Erreurs venant de la base (courriel déjà utilisé, base injoignable...) -->
+        <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF6B6B" TextWrapping="Wrap" Margin="0,12,0,10"/>
 
         <Button Content="Créer mon compte" Command="{Binding RegisterCommand}" Padding="8" Margin="0,5" IsDefault="True"/>
         <Button Content="Retour" Command="{Binding BackCommand}" Padding="8" Margin="0,5" IsCancel="True"/>

@@ -65,6 +65,15 @@ namespace GameOn.ViewModels
         private async Task LoginAsync()
         {
             ErrorMessage = string.Empty;
+
+            // Format de courriel invalide : on le dit tout de suite, sans interroger la base
+            string? emailError = AccountValidator.ValidateEmail(Email);
+            if (emailError != null)
+            {
+                ErrorMessage = emailError;
+                return;
+            }
+
             IsBusy = true;
 
             try
