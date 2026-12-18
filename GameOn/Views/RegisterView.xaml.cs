@@ -1,4 +1,5 @@
-﻿using GameOn.ViewModels;
+﻿using GameOn.Services;
+using GameOn.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -22,6 +23,10 @@ namespace GameOn.Views
         public RegisterView()
         {
             InitializeComponent();
+
+            // Le PasswordBox ne permet pas de binding : longueur max fixée ici
+            PasswordInput.MaxLength = AccountValidator.PasswordMaxLength;
+            ConfirmInput.MaxLength = AccountValidator.PasswordMaxLength;
         }
 
         private void Password_PasswordChanged(object sender, RoutedEventArgs e)
