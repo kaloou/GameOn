@@ -1,6 +1,7 @@
 ﻿using DotNetEnv;
 using GameOn.Models;
 using GameOn.Models.Sudoku;
+using GameOn.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -63,6 +64,8 @@ namespace GameOn.Data
             {
                 e.Property(x => x.Email).HasMaxLength(255);
                 e.HasIndex(x => x.Email).IsUnique();
+                e.Property(x => x.Firstname).HasMaxLength(AccountValidator.NameMaxLength);
+                e.Property(x => x.Lastname).HasMaxLength(AccountValidator.NameMaxLength);
             });
 
             modelBuilder.Entity<Company>(c =>
