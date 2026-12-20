@@ -39,8 +39,9 @@ namespace GameOn.ViewModels
         private readonly IDailyChallengeProvider challenges;
         private DailyChallenge? challenge;   // défi du jour chargé pour cette partie
 
-
         private readonly Difficulty difficulty;
+        public bool IsCasual => difficulty.ToString().EndsWith("_CASUAL");
+
         private int? sessionId;                   // null tant que la partie n'existe pas en base
         private bool saveInProgress;
         private bool savePending;
