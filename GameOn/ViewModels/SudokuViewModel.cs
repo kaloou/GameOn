@@ -13,6 +13,12 @@ using System.Windows.Threading;
 
 namespace GameOn.ViewModels
 {
+    // Une touche du pavé numérique et le nombre de fois où son chiffre reste à placer
+    public record NumberKey(int Number, int Remaining);
+
+    // Un des meilleurs temps du jour, placé sur la barre « Course du jour »
+    public record RaceMarker(int Rank, double Left);
+
     public class SudokuViewModel : BaseViewModel
     {
         // Collection qui contiendra les 81 cases du Sudoku
@@ -59,11 +65,200 @@ namespace GameOn.ViewModels
                 time = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(FormattedTime));
+                RefreshRace();
             }
         }
 
         // Conversion du temps dans le format d'affichage
-        public string FormattedTime => $"{(int)Time.TotalHours:00}:{Time.Minutes:00}:{Time.Seconds:00}";
+        public string FormattedTime => Format(Time);
+
+        private static string Format(TimeSpan t) => t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss");
+
+        // Niveau affiché dans la pastille (EASY, NORMAL, HARD) et type de partie
+        public string DifficultyLabel => difficulty switch
+        {
+            Difficulty.EASY or Difficulty.EASY_CASUAL => "EASY",
+            Difficulty.HARD or Difficulty.HARD_CASUAL => "HARD",
+            _ => "NORMAL"
+        };
+        public string Title => IsCasual ? "Entraînement" : "Sudoku du jour";
+
+        // Affiché à la place de la grille tant qu'elle n'est pas chargée
+        private string loadMessage = "Chargement de la grille…";
+        public string LoadMessage
+        {
+            get => loadMessage;
+            private set { loadMessage = value; OnPropertyChanged(); }
+        }
+
+        // ===== Case sélectionnée et pavé numérique =====
+        private SudokuCell? selectedCell;
+
+        public void SelectCell(SudokuCell? cell)
+        {
+            selectedCell = cell;
+            RefreshHighlights();
+        }
+
+        // Flèches du clavier : déplace la sélection sans sortir de la grille
+        public void MoveSelection(int rows, int columns)
+        {
+            if (Cells.Count != 81) return;
+
+            int row = selectedCell == null ? 0 : Math.Clamp(selectedCell.Row + rows, 0, 8);
+            int column = selectedCell == null ? 0 : Math.Clamp(selectedCell.Column + columns, 0, 8);
+            SelectCell(Cells[row * 9 + column]);
+        }
+
+        // Place un chiffre (ou une note) dans la case sélectionnée
+        public void EnterNumber(int number)
+        {
+            if (selectedCell == null || !selectedCell.IsEditable) return;
+
+            if (IsNoteMode)
+            {
+                ManageNote(selectedCell, number);
+            }
+            else
+            {
+                selectedCell.CellValue = number;
+                ClearNotes(selectedCell);
+            }
+        }
+
+        // Efface le chiffre de la case sélectionnée, ou ses notes si elle est vide
+        public void EraseCell()
+        {
+            if (selectedCell == null || !selectedCell.IsEditable) return;
+
+            if (selectedCell.IsEmpty)
+            {
+                ClearNotes(selectedCell);
+            }
+            else
+            {
+                selectedCell.CellValue = 0;
+            }
+        }
+
+        // Remplit la case sélectionnée avec la bonne réponse
+        public void RevealCell()
+        {
+            if (selectedCell != null && selectedCell.IsEditable)
+            {
+                selectedCell.CellValue = GiveCellAnswer(selectedCell);
+            }
+        }
+
+        // Retire tous les chiffres et notes du joueur
+        public void ResetGrid()
+        {
+            foreach (SudokuCell cell in Cells)
+            {
+                if (cell.IsEditable)
+                {
+                    cell.CellValue = 0;
+                    ClearNotes(cell);
+                }
+            }
+        }
+
+        private static void ClearNotes(SudokuCell cell)
+        {
+            foreach (SudokuNote note in cell.Notes)
+            {
+                note.IsVisible = false;
+            }
+        }
+
+        private void RefreshHighlights()
+        {
+            foreach (SudokuCell cell in Cells)
+            {
+                if (selectedCell == null)
+                    cell.Highlight = CellHighlight.None;
+                else if (cell == selectedCell)
+                    cell.Highlight = CellHighlight.Selected;
+                else if (!cell.IsEmpty && cell.CellValue == selectedCell.CellValue)
+                    cell.Highlight = CellHighlight.SameValue;
+                else if (cell.Row == selectedCell.Row || cell.Column == selectedCell.Column
+                         || (cell.BlockRow == selectedCell.BlockRow && cell.BlockColumn == selectedCell.BlockColumn))
+                    cell.Highlight = CellHighlight.Related;
+                else
+                    cell.Highlight = CellHighlight.None;
+            }
+        }
+
+        public List<NumberKey> NumberKeys => Enumerable.Range(1, 9)
+            .Select(n => new NumberKey(n, Math.Max(0, 9 - Cells.Count(c => c.CellValue == n))))
+            .ToList();
+
+        public string CompletionText => $"{Cells.Count(c => !c.IsEmpty) * 100 / 81} %";
+
+        // Tout ce qui dépend du contenu de la grille
+        private void RefreshGrid()
+        {
+            OnPropertyChanged(nameof(IsGridComplete));
+            OnPropertyChanged(nameof(CanConfirm));
+            OnPropertyChanged(nameof(NumberKeys));
+            OnPropertyChanged(nameof(CompletionText));
+            RefreshHighlights();
+        }
+
+        // ===== Course du jour : mon chrono face aux 4 meilleurs temps de la compagnie =====
+        private const double RaceWidth = 478; // largeur de la barre dans SudokuView (500) moins une pastille (22)
+
+        private readonly ScoreService scores;
+        private List<TimeSpan> topTimes = new();
+
+        // L'entraînement n'est pas classé
+        public bool HasRace => !IsCasual;
+
+        private double RacePosition(TimeSpan t)
+        {
+            // La barre s'allonge quand le joueur dépasse le dernier temps
+            TimeSpan longest = topTimes.Append(Time).Append(TimeSpan.FromMinutes(1)).Max();
+            return t / longest * RaceWidth / 1.15;
+        }
+
+        public double PlayerPosition => RacePosition(Time);
+
+        public List<RaceMarker> RaceMarkers => topTimes.Select((t, i) => new RaceMarker(i + 1, RacePosition(t))).ToList();
+
+        public string RaceText
+        {
+            get
+            {
+                if (topTimes.Count == 0) return "Aucun temps pour l'instant";
+                return Time < topTimes[0] && !IsFinished
+                    ? $"Record du jour dans {Format(topTimes[0] - Time)}"
+                    : $"Record du jour : {Format(topTimes[0])}";
+            }
+        }
+
+        private void RefreshRace()
+        {
+            OnPropertyChanged(nameof(PlayerPosition));
+            OnPropertyChanged(nameof(RaceMarkers));
+            OnPropertyChanged(nameof(RaceText));
+        }
+
+        private async Task LoadRaceAsync()
+        {
+            if (IsCasual) return;
+
+            try
+            {
+                topTimes = (await scores.GetLeaderboardAsync(session.User!.Department.CompanyId, SeedData.SudokuGameId,
+                        difficulty, DateTime.Today, DateTime.Today, live: true))
+                    .Select(p => p.BestTime).Order().Take(4).ToList();
+                RefreshRace();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Course du jour indisponible : {ex.Message}");
+            }
+        }
 
         // Booléen qui définit si la partie est terminée
         private bool isFinished;
@@ -149,7 +344,7 @@ namespace GameOn.ViewModels
 
         // Initialisation des cases, du moteur sudoku et de la commande de retour
         public SudokuViewModel(Action back, Difficulty difficulty, SessionService session,
-               GameSessionService sessions, IDailyChallengeProvider challenges, DuelService duels)
+               GameSessionService sessions, IDailyChallengeProvider challenges, DuelService duels, ScoreService scores)
         {
             Cells = new ObservableCollection<SudokuCell>();
             sudokuEngine = new SudokuEngine();
@@ -160,6 +355,7 @@ namespace GameOn.ViewModels
             this.challenges = challenges;
 
             this.duels = duels;
+            this.scores = scores;
 
             ChallengeCommand = new RelaisCommande(
                 async () => await SendChallengeAsync(),
@@ -312,8 +508,7 @@ namespace GameOn.ViewModels
         {
             if (e.PropertyName == nameof(SudokuCell.CellValue))
             {
-                OnPropertyChanged(nameof(IsGridComplete));
-                OnPropertyChanged(nameof(CanConfirm));
+                RefreshGrid();
                 _ = SaveGameAsync();
             }
         }
@@ -328,11 +523,7 @@ namespace GameOn.ViewModels
                     if (cell.IsEditable)
                     {
                         cell.CellValue = solutionGrid[cell.Row, cell.Column];
-
-                        foreach (SudokuNote note in cell.Notes)
-                        {
-                            note.IsVisible = false;
-                        }
+                        ClearNotes(cell);
                     }
                 }
             }
@@ -344,6 +535,8 @@ namespace GameOn.ViewModels
         // Reprise de la partie du jour, ou création d'une nouvelle partie
         private async Task StartGameAsync()
         {
+            _ = LoadRaceAsync();
+
             try
             {
                 int employeeId = session.User!.EmployeeId;
@@ -397,6 +590,10 @@ namespace GameOn.ViewModels
             }
             catch (Exception ex)
             {
+                if (Cells.Count != 81)
+                {
+                    LoadMessage = "Grille indisponible. Vérifiez votre connexion, puis relancez le défi.";
+                }
                 System.Diagnostics.Debug.WriteLine($"Erreur de sauvegarde du Sudoku : {ex.Message}");
             }
         }
@@ -423,6 +620,7 @@ namespace GameOn.ViewModels
             Time = completedAt.Value - startedAt.Value;
 
             LockGrid();
+            _ = LoadRaceAsync(); // mon temps fait maintenant partie de la course
             return Time;
         }
 
@@ -495,9 +693,8 @@ namespace GameOn.ViewModels
                 AddCell(cell); // abonnement APRÈS avoir rempli la case : la restauration ne déclenche pas de sauvegarde
             }
 
-            OnPropertyChanged(nameof(IsGridComplete));
-            OnPropertyChanged(nameof(CanConfirm));
-
+            LoadMessage = string.Empty;
+            RefreshGrid();
         }
 
 
@@ -572,6 +769,9 @@ namespace GameOn.ViewModels
                     AddCell(new SudokuCell(value, row, col, value == 0));
                 }
             }
+
+            LoadMessage = string.Empty;
+            RefreshGrid();
         }
 
         // Génération en arrière-plan des défis manqaunts d'aujourd'hui et de demain

@@ -6,14 +6,12 @@
         xmlns:local="clr-namespace:GameOn.Views"
         xmlns:vm="clr-namespace:GameOn.ViewModels"
         mc:Ignorable="d"
-        Background="#0F1E2B"
-        Title="GameOn" Height="750" Width="1200" Closing="Window_Closing"
+        Background="#0E202C" UseLayoutRounding="True"
+        Title="GameOn" Height="750" Width="1200" MinWidth="1000" MinHeight="600" Closing="Window_Closing"
         WindowStartupLocation="CenterScreen">
 
 
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
-
         <DataTemplate DataType="{x:Type vm:LoginViewModel}">
             <local:LoginView/>
         </DataTemplate>
@@ -40,60 +38,167 @@
         </DataTemplate>
 
 
-        <!-- style minimal des liens de la barre, à remplacer par l'équipe UI -->
+        <!-- Liens de la barre : soulignés en doré sur la page ouverte -->
         <Style x:Key="LienNav" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="Gray"/>
-            <Setter Property="Margin" Value="10,0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#A9BACA"/>
+            <Setter Property="FontFamily" Value="{StaticResource Police}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="4,0"/>
+            <Setter Property="Margin" Value="12,0"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusClavier}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#F6FDFF"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
     </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="60"/>
+            <RowDefinition Height="66"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!-- BARRE DU HAUT COMMUNE -->
         <Border Grid.Row="0" BorderBrush="#1F3142" BorderThickness="0,0,0,1">
-            <DockPanel Margin="60,0" LastChildFill="False">
+            <DockPanel MaxWidth="1136" Margin="32,0" LastChildFill="False">
 
-                <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}" 
-                        Command="{Binding HomeCommand}"
-                        Content="GAME ON" FontWeight="Bold" FontSize="16"/>
+                <!-- Logo -->
+                <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}" Margin="0,0,16,0" Padding="0"
+                        Command="{Binding HomeCommand}" AutomationProperties.Name="Game On, accueil">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="GAME" FontFamily="{StaticResource PoliceTitre}" FontSize="20" FontWeight="Black"
+                                   Foreground="#F6FDFF" VerticalAlignment="Center"/>
+                        <Border Background="#F5B83D" CornerRadius="5" Padding="8,1" Margin="6,0,0,0">
+                            <TextBlock Text="ON" FontFamily="{StaticResource PoliceTitre}" FontSize="20" FontWeight="Black"
+                                       FontStyle="Italic" Foreground="#0B1A1F"/>
+                        </Border>
+                    </StackPanel>
+                </Button>
 
-                <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}"
-                        Command="{Binding GamesCommand}" Content="Games"/>
+                <Button DockPanel.Dock="Left" Command="{Binding GamesCommand}" Content="Games">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource LienNav}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="GameViewModel">
+                                    <Setter Property="Foreground" Value="#F6FDFF"/>
+                                    <Setter Property="BorderBrush" Value="#F5B83D"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="SudokuViewModel">
+                                    <Setter Property="Foreground" Value="#F6FDFF"/>
+                                    <Setter Property="BorderBrush" Value="#F5B83D"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
 
-                <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}"
-                        Command="{Binding LeaderboardCommand}" Content="Leaderboard"/>
+                <Button DockPanel.Dock="Left" Command="{Binding LeaderboardCommand}" Content="Leaderboard">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource LienNav}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="LeaderboardViewModel">
+                                    <Setter Property="Foreground" Value="#F6FDFF"/>
+                                    <Setter Property="BorderBrush" Value="#F5B83D"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
 
-                <Button DockPanel.Dock="Left" Style="{StaticResource LienNav}"
-                        Command="{Binding HallOfFameCommand}" Content="Hall of Fame"/>
+                <Button DockPanel.Dock="Left" Command="{Binding HallOfFameCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource LienNav}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="HallOfFameViewModel">
+                                    <Setter Property="Foreground" Value="#F6FDFF"/>
+                                    <Setter Property="BorderBrush" Value="#F5B83D"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Couronne}" Fill="#F5B83D" Stretch="Uniform" Width="14" Height="13"
+                              VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Hall of Fame" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
 
                 <!-- Onglet visible uniquement pour les administrateurs -->
-                <Button DockPanel.Dock="Left"
-                        Style="{StaticResource LienNav}"
-                        Command="{Binding AdminCommand}"
-                        Content="Administration"
-                        Visibility="{Binding Session.IsAdmin, 
-                            Converter={StaticResource BoolToVisibility}}"/>
+                <Button DockPanel.Dock="Left" Command="{Binding AdminCommand}" Content="Administration"
+                        Visibility="{Binding Session.IsAdmin, Converter={StaticResource BoolToVisibility}}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource LienNav}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="AdminViewModel">
+                                    <Setter Property="Foreground" Value="#F6FDFF"/>
+                                    <Setter Property="BorderBrush" Value="#F5B83D"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
 
                 <!-- Déconnecté : bouton Login -->
                 <Button DockPanel.Dock="Right" Command="{Binding LoginCommand}"
-                    Content="Login" Padding="15,5" VerticalAlignment="Center"
-                    Visibility="{Binding Session.IsLoggedOut, Converter={StaticResource BoolToVisibility}}"/>
+                        Height="42" Padding="16,0" VerticalAlignment="Center"
+                        Visibility="{Binding Session.IsLoggedOut, Converter={StaticResource BoolToVisibility}}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource BoutonSecondaire}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="LoginViewModel">
+                                    <Setter Property="BorderBrush" Value="#F5B83D"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="RegisterViewModel">
+                                    <Setter Property="BorderBrush" Value="#F5B83D"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M8,8 A3.5,3.5 0 1 0 8,1 A3.5,3.5 0 1 0 8,8 M1.5,15 C1.5,9.5 14.5,9.5 14.5,15" Stroke="#F6FDFF"
+                              StrokeThickness="1.5" Stretch="Uniform" Width="13" Height="14" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                        <TextBlock Text="Login" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
 
-                <!-- Connecté : nom + Déconnexion -->
+                <!-- Connecté : série de jours joués, nom et Déconnexion -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
-                        Visibility="{Binding Session.IsLoggedIn, Converter={StaticResource BoolToVisibility}}">
-
-                    <TextBlock Text="{Binding Session.DisplayName}" Foreground="White"
-                        VerticalAlignment="Center" Margin="0,0,15,0"/>
-                    <Button Content="Déconnexion" Command="{Binding LogoutCommand}" Padding="15,5"/>
+                            Visibility="{Binding Session.IsLoggedIn, Converter={StaticResource BoolToVisibility}}">
+                    <Border Background="#2C2C2D" CornerRadius="10" Height="42" Padding="13,0" Margin="0,0,16,0"
+                            ToolTip="Jours consécutifs avec un Sudoku terminé">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Flamme -->
+                            <Path Data="M7,0 C8,4 13,6 13,11 C13,15 10,18 6.5,18 C3,18 0,15 0,11.5 C0,9 1.5,7 3,5.5 C3,7.5 4,8.5 5,8.5 C6.5,7 5.5,3 7,0 Z"
+                                  Fill="#FF8A3D" Stretch="Uniform" Width="13" Height="17" Margin="0,0,9,0"/>
+                            <TextBlock Text="{Binding HomeVM.Streak}" FontFamily="{StaticResource Police}" FontSize="15" FontWeight="Bold"
+                                       Foreground="#FFB27A" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="34" Height="34" CornerRadius="17" Background="#2D4F6B" Margin="0,0,10,0">
+                        <TextBlock Text="{Binding Session.Initials}" FontFamily="{StaticResource Police}" FontSize="13" FontWeight="Bold"
+                                   Foreground="#F2FBFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="{Binding Session.DisplayName}" MaxWidth="170" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource Police}" FontSize="15" FontWeight="SemiBold"
+                               Foreground="#F6FDFF" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <Button Style="{StaticResource BoutonSecondaire}" Content="Déconnexion" Command="{Binding LogoutCommand}"
+                            Height="42" Padding="16,0"/>
                 </StackPanel>
 
             </DockPanel>

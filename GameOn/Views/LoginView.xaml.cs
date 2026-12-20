@@ -22,6 +22,12 @@ namespace GameOn.Views
         public LoginView()
         {
             InitializeComponent();
+            Loaded += (_, _) =>
+            {
+                // Le champ est vide à l'ouverture : on oublie aussi le mot de passe précédent
+                if (DataContext is LoginViewModel vm) vm.Password = string.Empty;
+                EmailBox.Focus();
+            };
         }
 
         private void Password_PasswordChanged(object sender, RoutedEventArgs e)

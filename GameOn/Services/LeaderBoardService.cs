@@ -12,6 +12,33 @@ namespace GameOn.Services
         public static DateTime WeekStart(DateTime date)
             => ISOWeek.ToDateTime(ISOWeek.GetYear(date), ISOWeek.GetWeekOfYear(date), DayOfWeek.Monday);
 
+        // Jours consécutifs terminés jusqu'à aujourd'hui (la série tient encore si le défi du jour reste à faire)
+        public static int Streak(IEnumerable<DateTime> completedDays, DateTime today)
+        {
+            HashSet<DateTime> days = completedDays.Select(d => d.Date).ToHashSet();
+            DateTime day = days.Contains(today.Date) ? today.Date : today.Date.AddDays(-1);
+
+            int streak = 0;
+            while (days.Contains(day))
+            {
+                streak++;
+                day = day.AddDays(-1);
+            }
+            return streak;
+        }
+
+        public async Task<int> GetStreakAsync(int employeeId, int gameId)
+        {
+            using var context = new AppDbContext();
+            List<DateTime> days = await context.GameSessions
+                .Where(s => s.EmployeeId == employeeId && s.GameId == gameId
+                         && s.Status == Status.COMPLETED && s.DailyChallengeId != null)
+                .Select(s => s.DailyChallenge!.Date)
+                .Distinct()
+                .ToListAsync();
+            return Streak(days, DateTime.Today);
+        }
+
         // Départements de la compagnie qui ont accès à ce jeu
         public async Task<List<string>> GetDepartmentNamesAsync(int companyId, int gameId)
         {

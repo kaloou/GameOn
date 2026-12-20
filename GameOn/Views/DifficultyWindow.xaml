@@ -1,66 +1,54 @@
-﻿<Window x:Class="GameOn.Views.DifficultyWindow"
+<Window x:Class="GameOn.Views.DifficultyWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:GameOn.Views"
-        mc:Ignorable="d"
-        Title="DifficultyWindow"
-        Height="230"
-        Width="300"
-        Background="#0F1E2B"
-        WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
-        WindowStyle="SingleBorderWindow">
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        Title="Prêt ?" Width="430" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        UseLayoutRounding="True">
 
-    <Window.Resources>
-        <Style x:Key="DifficultyButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Width" Value="120"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-    </Window.Resources>
+    <!-- Carte « Prêt ? » de la maquette, par-dessus la page -->
+    <Border Style="{StaticResource Carte}" Margin="24">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.5"/>
+        </Border.Effect>
+        <StackPanel>
+            <TextBlock Text="Prêt ?" Style="{StaticResource TitreCarte}" FontSize="26"/>
+            <TextBlock Text="La grille s'affiche et le chrono démarre au lancement." Style="{StaticResource TexteDiscret}"
+                       FontSize="14.5" LineHeight="22" Margin="0,4,0,18"/>
 
-    <StackPanel Margin="25">
-        <TextBlock Text="Choisissez la difficulté :"
-                   Foreground="White"
-                   FontSize="18"
-                   FontWeight="Bold"
-                   HorizontalAlignment="Center"
-                   Margin="0,0,0,10"/>
+            <ListBox x:Name="LevelList" Style="{StaticResource SegmentsLarges}" ItemContainerStyle="{StaticResource SegmentDifficulte}"
+                     AutomationProperties.Name="Niveau">
+                <sys:String>Easy</sys:String>
+                <sys:String>Normal</sys:String>
+                <sys:String>Hard</sys:String>
+            </ListBox>
 
-        <ComboBox x:Name="DifficultyComboBox"
-                  SelectedIndex="0"
-                  Height="40"
-                  FontSize="15"
-                  Foreground="Black"
-                  BorderBrush="#1F3142"
-                  Margin="0,0,0,25">
-            <ComboBoxItem Content="Entrainement - Facile" Tag="EASY_CASUAL"/>
-            <ComboBoxItem Content="Entrainement - Moyen" Tag="MEDIUM_CASUAL"/>
-            <ComboBoxItem Content="Entrainement - Difficile" Tag="HARD_CASUAL"/>
-            <ComboBoxItem Content="Facile" Tag="EASY"/>
-            <ComboBoxItem Content="Moyen" Tag="MEDIUM"/>
-            <ComboBoxItem Content="Difficile" Tag="HARD"/>
-        </ComboBox>
- 
-        <StackPanel Orientation="Horizontal"
-                    HorizontalAlignment="Center">
-            <Button Content="Annuler"
-                    Style="{StaticResource DifficultyButtonStyle}"
-                    IsCancel="True"/>
-            
-            <Button x:Name="Play_Button"
-                    Content="Jouer"
-                    Click="Play_Button_Click"
-                    Style="{StaticResource DifficultyButtonStyle}"
-                    Background="Goldenrod"
-                    Foreground="#0F1E2B"
-                    IsDefault="True"/>
+            <ListBox x:Name="ModeList" Style="{StaticResource SegmentsLarges}" SelectedIndex="0" Margin="0,10,0,0"
+                     AutomationProperties.Name="Type de partie">
+                <sys:String>Défi classé</sys:String>
+                <sys:String>Entraînement</sys:String>
+            </ListBox>
+            <TextBlock Margin="2,9,0,20">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource TexteDiscret}">
+                        <Setter Property="Text" Value="Votre temps compte pour le classement de la semaine."/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedIndex, ElementName=ModeList}" Value="1">
+                                <Setter Property="Text" Value="Pour s'exercer : aucun point, aucun classement."/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <Button Click="Play_Button_Click" Style="{StaticResource BoutonPrincipal}" Height="52" FontSize="16" IsDefault="True">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="M0,0 L11,6.5 L0,13 Z" Fill="#0B1A1F" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="Lancer le défi"/>
+                </StackPanel>
+            </Button>
+            <Button Content="Annuler" Style="{StaticResource BoutonSecondaire}" IsCancel="True" Margin="0,10,0,0"/>
         </StackPanel>
-    </StackPanel>
+    </Border>
 </Window>
