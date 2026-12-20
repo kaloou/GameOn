@@ -80,6 +80,12 @@ namespace GameOn.ViewModels
             }
         }
 
+        private async Task ShowMessageAsync(string newMessage)
+        {
+            Message = newMessage;
+            await Task.Delay(500);
+        }
+
         public AdminViewModel(AdminService adminService, SessionService session, Func<Task> refreshGames)
         {
             this.adminService = adminService;
@@ -88,7 +94,7 @@ namespace GameOn.ViewModels
 
             SaveCommand = new RelaisCommande(async () => await SaveAsync(), () => session.IsAdmin && !IsBusy && SelectedCompany != null);
 
-            CancelCommand = new RelaisCommande(CancelChanges, () => session.IsAdmin && !IsBusy && SelectedCompany != null);
+            CancelCommand = new RelaisCommande(async () => await CancelChangesAsync(), () => session.IsAdmin && !IsBusy && SelectedCompany != null);
         }
 
         public async Task OpenAsync()
@@ -152,7 +158,7 @@ namespace GameOn.ViewModels
 
                     if (accesses.Count == 0)
                     {
-                        Message = "Aucune modification à enregistrer !";
+                        await ShowMessageAsync("Aucune modification à enregistrer !");
                         return;
                     }
 
@@ -163,13 +169,13 @@ namespace GameOn.ViewModels
                         access.AcceptChanges();
                     }
 
-                    Message = $"{count} autorisation(s) enregistrée(s) !";
+                    await ShowMessageAsync($"{count} autorisation(s) enregistrée(s) !");
 
                     await refreshGames();
                 }
                 catch (Exception ex)
                 {
-                    Message = "Impossible d'enregistrer les autorisations !";
+                    await ShowMessageAsync("Impossible d'enregistrer les autorisations !");
 
                     System.Diagnostics.Debug.WriteLine(ex);
                 }
@@ -180,18 +186,35 @@ namespace GameOn.ViewModels
             }
         }
 
-        private void CancelChanges()
+        private async Task CancelChangesAsync()
         {
             if (session.IsAdmin && !IsBusy && SelectedCompany != null)
             {
-                allDepartments = allDepartments.Select(department => department.CompanyId == SelectedCompany.CompanyId ? new DepartmentGameAccess(
-                    department.DepartmentId, department.CompanyId, department.DepartmentName, department.Games.Select(game => new GameAccess(
-                        game.DepartmentId, game.GameId, game.GameName, game.IsAllowedByDefault)).ToList()): department
-                ).ToList();
+                IsBusy = true;
 
-                OnPropertyChanged(nameof(Departments));
+                try
+                {
+                    bool hasChanges = Departments.SelectMany(d => d.Games).Any(a => a.IsModified);
 
-                Message = "Modifications annulées !";
+                    if (!hasChanges)
+                    {
+                        await ShowMessageAsync("Aucune modification à annuler !");
+                        return;
+                    }
+
+                    allDepartments = allDepartments.Select(department => department.CompanyId == SelectedCompany.CompanyId ? new DepartmentGameAccess(
+                        department.DepartmentId, department.CompanyId, department.DepartmentName, department.Games.Select(game => new GameAccess(
+                            game.DepartmentId, game.GameId, game.GameName, game.IsAllowedByDefault)).ToList()) : department
+                    ).ToList();
+
+                    OnPropertyChanged(nameof(Departments));
+
+                    await ShowMessageAsync("Modifications annulées !");
+                }
+                finally
+                {
+                    IsBusy = false;
+                }
             }
         }
     }
