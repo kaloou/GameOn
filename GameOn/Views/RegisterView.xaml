@@ -36,7 +36,8 @@
                     <!-- Pas d'UpdateSourceTrigger : la compagnie est cherchée quand le champ perd le focus -->
                     <TextBlock Text="Courriel professionnel" Style="{StaticResource LibelleChamp}"/>
                     <TextBox x:Name="EmailBox" Style="{StaticResource Champ}" Tag="prenom.nom@entreprise.com" Text="{Binding Email}"
-                             AutomationProperties.Name="Courriel professionnel"/>
+                             MaxLength="{Binding EmailMaxLength}" AutomationProperties.Name="Courriel professionnel"/>
+                    <TextBlock Text="{Binding EmailError}" Style="{StaticResource ErreurChamp}"/>
                     <TextBlock Text="{Binding CompanyName}" FontSize="13" FontWeight="SemiBold" Foreground="#7DD3A0" Margin="2,7,0,0">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
@@ -69,25 +70,29 @@
                         <StackPanel>
                             <TextBlock Text="Prénom" Style="{StaticResource LibelleChamp}"/>
                             <TextBox Style="{StaticResource Champ}" Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}"
-                                     AutomationProperties.Name="Prénom"/>
+                                     MaxLength="{Binding NameMaxLength}" AutomationProperties.Name="Prénom"/>
+                            <TextBlock Text="{Binding FirstNameError}" Style="{StaticResource ErreurChamp}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Nom" Style="{StaticResource LibelleChamp}"/>
                             <TextBox Style="{StaticResource Champ}" Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}"
-                                     AutomationProperties.Name="Nom"/>
+                                     MaxLength="{Binding NameMaxLength}" AutomationProperties.Name="Nom"/>
+                            <TextBlock Text="{Binding LastNameError}" Style="{StaticResource ErreurChamp}"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1">
                             <TextBlock Text="Mot de passe" Style="{StaticResource LibelleChamp}"/>
-                            <PasswordBox Style="{StaticResource ChampMotDePasse}" PasswordChanged="Password_PasswordChanged"
-                                         AutomationProperties.Name="Mot de passe, 8 caractères minimum"/>
+                            <PasswordBox x:Name="PasswordInput" Style="{StaticResource ChampMotDePasse}" PasswordChanged="Password_PasswordChanged"
+                                         AutomationProperties.Name="Mot de passe, 8 à 64 caractères avec une lettre et un chiffre"/>
+                            <TextBlock Text="{Binding PasswordError}" Style="{StaticResource ErreurChamp}"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="2">
                             <TextBlock Text="Confirmation" Style="{StaticResource LibelleChamp}"/>
-                            <PasswordBox Style="{StaticResource ChampMotDePasse}" PasswordChanged="Confirmation_PasswordChanged"
+                            <PasswordBox x:Name="ConfirmInput" Style="{StaticResource ChampMotDePasse}" PasswordChanged="Confirmation_PasswordChanged"
                                          AutomationProperties.Name="Confirmer le mot de passe"/>
+                            <TextBlock Text="{Binding ConfirmPasswordError}" Style="{StaticResource ErreurChamp}"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="8 caractères minimum." Style="{StaticResource TexteDiscret}" Margin="2,7,0,0"/>
+                    <TextBlock Text="8 à 64 caractères, avec au moins une lettre et un chiffre." Style="{StaticResource TexteDiscret}" Margin="2,7,0,0"/>
 
                     <ContentControl Style="{StaticResource MessageErreur}" Content="{Binding ErrorMessage}"/>
 

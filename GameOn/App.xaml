@@ -216,6 +216,20 @@
         </Style>
 
         <!-- ===== Textes courants ===== -->
+        <!-- Erreur sous un champ : cachée quand elle est vide -->
+        <Style x:Key="ErreurChamp" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF8A87"/>
+            <Setter Property="FontFamily" Value="{StaticResource Police}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="2,6,0,0"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="TitrePage" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource PoliceTitre}"/>
             <Setter Property="FontSize" Value="44"/>

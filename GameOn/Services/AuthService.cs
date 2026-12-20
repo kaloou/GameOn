@@ -15,11 +15,19 @@ namespace GameOn.Services
         // Connexion : renvoie l'employé, ou null si le courriel ou le mot de passe est incorrect
         public async Task<Employee?> LoginAsync(string email, string password)
         {
+            // Format invalide : inutile d'interroger la base (et pas de BCrypt sur une saisie de 10 000 caractères)
+            if (AccountValidator.ValidateEmail(email) != null
+                || string.IsNullOrEmpty(password)
+                || password.Length > AccountValidator.PasswordMaxLength)
+            {
+                return null;
+            }
+
             using var context = new AppDbContext();
 
             Employee? employee = await context.Employees
                 .Include(e => e.Department)
-                .FirstOrDefaultAsync(e => e.Email == Normalize(email));
+                .FirstOrDefaultAsync(e => e.Email == AccountValidator.NormalizeEmail(email));
 
             // Même réponse si le courriel est inconnu ou le mot de passe faux
             if (employee == null || !BCrypt.Net.BCrypt.Verify(password, employee.Password))
@@ -42,15 +50,20 @@ namespace GameOn.Services
 
         // Inscription: crée le compte. Lance une exception avec un message affichable si c'est refusé.
         public async Task<Employee> RegisterAsync(string email, string firstName, string lastName,
-                                          string password, int departmentId)
+                                                  string password, int departmentId)
         {
-            email = Normalize(email);
+            // Toutes les règles, revérifiées ici même si l'écran l'a déjà fait
+            string? error = AccountValidator.ValidateEmail(email)
+                            ?? AccountValidator.ValidateName(firstName, "Le prénom")
+                            ?? AccountValidator.ValidateName(lastName, "Le nom")
+                            ?? AccountValidator.ValidatePassword(password);
+            if (error != null)
+                throw new InvalidOperationException(error);
 
-            if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
-                throw new InvalidOperationException("Le prénom et le nom sont obligatoires.");
-
-            if (password.Length < MinPasswordLength)
-                throw new InvalidOperationException($"Le mot de passe doit contenir au moins {MinPasswordLength} caractères.");
+            // Valeurs nettoyées : ce sont elles qu'on enregistre
+            email = AccountValidator.NormalizeEmail(email);
+            firstName = AccountValidator.NormalizeName(firstName);
+            lastName = AccountValidator.NormalizeName(lastName);
 
             using var context = new AppDbContext();
 
@@ -72,7 +85,7 @@ namespace GameOn.Services
 
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
 
-            var employee = new Employee(0, email, firstName.Trim(), lastName.Trim(), hash, Role.EMPLOYEE)
+            var employee = new Employee(0, email, firstName, lastName, hash, Role.EMPLOYEE)
             {
                 Department = company.Departments.First(d => d.DepartmentId == departmentId)
             };
@@ -83,15 +96,13 @@ namespace GameOn.Services
             return employee;
         }
 
-        private static string Normalize(string email) => email.Trim().ToLower();
-
+        // "emilie@hourglass.test" -> "hourglass.test" ; null si le courriel est invalide
         private static string? ExtractDomain(string email)
         {
-            string[] parts = Normalize(email).Split('@');
-            return parts.Length == 2 && parts[0].Length > 0 && parts[1].Contains('.')
-                ? parts[1]
-                : null;
+            if (AccountValidator.ValidateEmail(email) != null) return null;
+            return AccountValidator.NormalizeEmail(email).Split('@')[1];
         }
+
 
 
 

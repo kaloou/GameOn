@@ -1,9 +1,6 @@
 ﻿using GameOn.Commande;
 using GameOn.Models;
 using GameOn.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows.Input;
 
 namespace GameOn.ViewModels
@@ -17,13 +14,22 @@ namespace GameOn.ViewModels
         private string _email = string.Empty;
         private string _firstName = string.Empty;
         private string _lastName = string.Empty;
+        private string _password = string.Empty;
+        private string _confirmPassword = string.Empty;
         private string _companyName = string.Empty;
         private IReadOnlyList<Department> _departments = new List<Department>();
         private Department? _selectedDepartment;
         private string _errorMessage = string.Empty;
         private bool _isBusy;
 
-        // Mis à jour quand le champ perd le focus : on cherche alors la compagnie
+        // Messages d'erreur affichés sous chaque champ (vide = pas d'erreur)
+        private string _emailError = string.Empty;
+        private string _firstNameError = string.Empty;
+        private string _lastNameError = string.Empty;
+        private string _passwordError = string.Empty;
+        private string _confirmPasswordError = string.Empty;
+
+        // Mis à jour quand le champ perd le focus : on vérifie le format, puis on cherche la compagnie
         public string Email
         {
             get => _email;
@@ -31,25 +37,97 @@ namespace GameOn.ViewModels
             {
                 _email = value;
                 OnPropertyChanged();
-                _ = LoadCompanyAsync(value);
+
+                EmailError = AccountValidator.ValidateEmail(value) ?? string.Empty;
+                if (EmailError.Length == 0)
+                {
+                    _ = LoadCompanyAsync(value);
+                }
+                else
+                {
+                    ClearCompany(); // format invalide : inutile d'interroger la base
+                }
             }
         }
 
         public string FirstName
         {
             get => _firstName;
-            set { _firstName = value; OnPropertyChanged(); }
+            set
+            {
+                _firstName = value;
+                OnPropertyChanged();
+                FirstNameError = AccountValidator.ValidateName(value, "Le prénom") ?? string.Empty;
+            }
         }
 
         public string LastName
         {
             get => _lastName;
-            set { _lastName = value; OnPropertyChanged(); }
+            set
+            {
+                _lastName = value;
+                OnPropertyChanged();
+                LastNameError = AccountValidator.ValidateName(value, "Le nom") ?? string.Empty;
+            }
         }
 
-        public string Password { get; set; } = string.Empty;
-        public string ConfirmPassword { get; set; } = string.Empty;
+        // Remplis par le code-behind de la vue (le PasswordBox ne permet pas de binding)
+        public string Password
+        {
+            get => _password;
+            set
+            {
+                _password = value;
+                PasswordError = AccountValidator.ValidatePassword(value) ?? string.Empty;
+                UpdateConfirmPasswordError();
+            }
+        }
 
+        public string ConfirmPassword
+        {
+            get => _confirmPassword;
+            set
+            {
+                _confirmPassword = value;
+                UpdateConfirmPasswordError();
+            }
+        }
+
+        public string EmailError
+        {
+            get => _emailError;
+            private set { _emailError = value; OnPropertyChanged(); }
+        }
+
+        public string FirstNameError
+        {
+            get => _firstNameError;
+            private set { _firstNameError = value; OnPropertyChanged(); }
+        }
+
+        public string LastNameError
+        {
+            get => _lastNameError;
+            private set { _lastNameError = value; OnPropertyChanged(); }
+        }
+
+        public string PasswordError
+        {
+            get => _passwordError;
+            private set { _passwordError = value; OnPropertyChanged(); }
+        }
+
+        public string ConfirmPasswordError
+        {
+            get => _confirmPasswordError;
+            private set { _confirmPasswordError = value; OnPropertyChanged(); }
+        }
+
+        // Longueurs maximales, pour bloquer la saisie dans la vue
+        public int EmailMaxLength => AccountValidator.EmailMaxLength;
+        public int NameMaxLength => AccountValidator.NameMaxLength;
+        public int PasswordMaxLength => AccountValidator.PasswordMaxLength;
 
         public string CompanyName
         {
@@ -90,7 +168,7 @@ namespace GameOn.ViewModels
         public RelaisCommande BackCommand { get; }
 
         public RegisterViewModel(AuthService auth, SessionService session,
-                         Action back, Action registrationSucceeded)
+                                 Action back, Action registrationSucceeded)
         {
             _auth = auth;
             _session = session;
@@ -98,23 +176,46 @@ namespace GameOn.ViewModels
 
             RegisterCommand = new RelaisCommande(
                 async () => await RegisterAsync(),
-                () => !IsBusy
-                      && SelectedDepartment != null
-                      && !string.IsNullOrWhiteSpace(FirstName)
-                      && !string.IsNullOrWhiteSpace(LastName)
-                      && !string.IsNullOrEmpty(Password));
+                () => !IsBusy && IsFormValid());
 
             BackCommand = new RelaisCommande(back);
         }
 
-        private async Task LoadCompanyAsync(string email)
+        // Le bouton n'est actif que si toutes les règles sont respectées
+        private bool IsFormValid()
+        {
+            return SelectedDepartment != null
+                && AccountValidator.ValidateEmail(Email) == null
+                && AccountValidator.ValidateName(FirstName, "Le prénom") == null
+                && AccountValidator.ValidateName(LastName, "Le nom") == null
+                && AccountValidator.ValidatePassword(Password) == null
+                && Password == ConfirmPassword;
+        }
+
+        // Erreur de confirmation seulement si l'utilisateur a commencé à la taper
+        private void UpdateConfirmPasswordError()
+        {
+            if (ConfirmPassword.Length > 0 && ConfirmPassword != Password)
+            {
+                ConfirmPasswordError = "Les mots de passe ne correspondent pas.";
+            }
+            else
+            {
+                ConfirmPasswordError = string.Empty;
+            }
+        }
+
+        private void ClearCompany()
         {
             CompanyName = string.Empty;
             Departments = new List<Department>();
             SelectedDepartment = null;
             ErrorMessage = string.Empty;
+        }
 
-            if (string.IsNullOrWhiteSpace(email)) return;
+        private async Task LoadCompanyAsync(string email)
+        {
+            ClearCompany();
 
             try
             {
@@ -125,7 +226,7 @@ namespace GameOn.ViewModels
 
                 if (company == null)
                 {
-                    ErrorMessage = "Ce courriel n'appartient à aucune entreprise reconnue.";
+                    EmailError = "Ce courriel n'appartient à aucune entreprise reconnue.";
                     return;
                 }
 
@@ -141,13 +242,6 @@ namespace GameOn.ViewModels
         private async Task RegisterAsync()
         {
             ErrorMessage = string.Empty;
-
-            if (Password != ConfirmPassword)
-            {
-                ErrorMessage = "Les mots de passe ne correspondent pas.";
-                return;
-            }
-
             IsBusy = true;
             try
             {
@@ -159,7 +253,7 @@ namespace GameOn.ViewModels
             }
             catch (InvalidOperationException ex)
             {
-                // Refus prévus par AuthService (courriel déjà utilisé, mot de passe trop court...)
+                // Refus prévus par AuthService (courriel déjà utilisé, règle non respectée...)
                 ErrorMessage = ex.Message;
             }
             catch (Exception)
@@ -171,6 +265,5 @@ namespace GameOn.ViewModels
                 IsBusy = false;
             }
         }
-
     }
 }
