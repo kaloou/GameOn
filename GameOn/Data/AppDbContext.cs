@@ -18,8 +18,8 @@ namespace GameOn.Data
         public DbSet<GameScore> GameScores => Set<GameScore>();
         public DbSet<DailyChallenge> DailyChallenges => Set<DailyChallenge>();
 
-        // évite une requête à chaque création du contexte
-        private static ServerVersion? _serverVersion;
+        // Version fixe du serveur : AutoDetect se connecte de façon synchrone et fige l'interface si la base ne répond pas
+        private static readonly ServerVersion ServerVersion = new MySqlServerVersion(new Version(8, 0, 46));
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -31,8 +31,7 @@ namespace GameOn.Data
             string connection = Environment.GetEnvironmentVariable("DB_CONNECTION")
                 ?? throw new InvalidOperationException("DB_CONNECTION est absent du fichier .env");
 
-            _serverVersion ??= ServerVersion.AutoDetect(connection);
-            optionsBuilder.UseMySql(connection, _serverVersion);
+            optionsBuilder.UseMySql(connection, ServerVersion);
         }
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

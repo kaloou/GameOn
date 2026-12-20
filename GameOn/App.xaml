@@ -7,7 +7,7 @@
         <!-- Thème commun à toutes les pages (mesures et couleurs relevées sur la maquette) -->
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
         <FontFamily x:Key="Police">pack://application:,,,/Assets/fonts/#Archivo, Segoe UI</FontFamily>
-        <FontFamily x:Key="PoliceTitre">pack://application:,,,/Assets/fonts/#Archivo Expanded, Segoe UI</FontFamily>
+        <FontFamily x:Key="PoliceTitre">pack://application:,,,/Assets/fonts/#Archivo Titre, Segoe UI</FontFamily>
 
         <!-- ===== Liste déroulante (ComboBox) ===== -->
         <Style x:Key="ElementListe" TargetType="ComboBoxItem">
@@ -144,7 +144,7 @@
                                 <TextBlock x:Name="Invite" Text="{TemplateBinding Tag}" Foreground="#7F93A5" Margin="15,0"
                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
                                            Visibility="Collapsed"/>
-                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -178,7 +178,7 @@
                     <ControlTemplate TargetType="PasswordBox">
                         <Border x:Name="Fond" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="1" CornerRadius="10">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -219,6 +219,7 @@
         <Style x:Key="TitrePage" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource PoliceTitre}"/>
             <Setter Property="FontSize" Value="44"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
             <Setter Property="FontWeight" Value="ExtraBold"/>
             <Setter Property="Foreground" Value="#EBF5FF"/>
         </Style>
@@ -417,7 +418,7 @@
         <!-- ===== Boutons segmentés (ListBox à sélection unique) ===== -->
         <Style x:Key="Segment" TargetType="ListBoxItem">
             <Setter Property="Margin" Value="2,0"/>
-            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#A9BACA"/>
             <Setter Property="FontFamily" Value="{StaticResource Police}"/>

@@ -82,11 +82,11 @@
 
                         <!-- Choix du niveau -->
                         <DockPanel Margin="0,18,0,0">
-                            <Button DockPanel.Dock="Left" Style="{StaticResource BoutonSecondaire}" Background="#0E202C" Width="46" Height="46" Padding="0"
+                            <Button DockPanel.Dock="Left" Style="{StaticResource BoutonSecondaire}" Background="#0E202C" Width="38" Height="46" Padding="0"
                                     Margin="0,0,8,0" Command="{Binding PreviousDifficultyCommand}" AutomationProperties.Name="Niveau précédent">
                                 <Path Data="M5,0 L0,5 L5,10" Stroke="#F6FDFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                             </Button>
-                            <Button DockPanel.Dock="Right" Style="{StaticResource BoutonSecondaire}" Background="#0E202C" Width="46" Height="46" Padding="0"
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BoutonSecondaire}" Background="#0E202C" Width="38" Height="46" Padding="0"
                                     Margin="8,0,0,0" Command="{Binding NextDifficultyCommand}" AutomationProperties.Name="Niveau suivant">
                                 <Path Data="M0,0 L5,5 L0,10" Stroke="#F6FDFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                             </Button>
