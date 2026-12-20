@@ -156,7 +156,7 @@ namespace GameOn.Views
         // Affichage de la réponse de la case sélectionnée par le joueur (uniquement disponible pour le mode Casual en production)
         private void GiveCellAnswer_Click(object sender, RoutedEventArgs e)
         {
-            if (DataContext is SudokuViewModel viewModel)
+            if (DataContext is SudokuViewModel viewModel && viewModel.IsCasualMode)
             {
                 if (selectedCell != null && selectedCell.IsEditable)
                 {

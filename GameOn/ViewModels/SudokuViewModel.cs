@@ -33,8 +33,9 @@ namespace GameOn.ViewModels
         private readonly IDailyChallengeProvider challenges;
         private DailyChallenge? challenge;   // défi du jour chargé pour cette partie
 
-
         private readonly Difficulty difficulty;
+        public bool IsCasualMode => difficulty.ToString().EndsWith("_CASUAL");
+
         private int? sessionId;                   // null tant que la partie n'existe pas en base
         private bool saveInProgress;
         private bool savePending;
@@ -136,13 +137,7 @@ namespace GameOn.ViewModels
             private set { duelMessage = value; OnPropertyChanged(); }
         }
 
-        public bool CanChallenge => IsFinished && !IsCasual && Colleagues.Count > 0;
-
-        // En casual, on peut demander des réponses : un duel ne serait pas équitable
-        private bool IsCasual =>
-            difficulty == Difficulty.EASY_CASUAL
-            || difficulty == Difficulty.MEDIUM_CASUAL
-            || difficulty == Difficulty.HARD_CASUAL;
+        public bool CanChallenge => IsFinished && !IsCasualMode && Colleagues.Count > 0;
 
         public RelaisCommande ChallengeCommand { get; }
 
@@ -600,7 +595,7 @@ namespace GameOn.ViewModels
 
         private async Task LoadColleaguesAsync()
         {
-            if (IsCasual) return;
+            if (IsCasualMode) return;
 
             try
             {
