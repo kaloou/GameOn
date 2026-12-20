@@ -7,153 +7,274 @@
              xmlns:vm="clr-namespace:GameOn.ViewModels"
              d:DataContext="{d:DesignInstance Type=vm:HomeViewModel}"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="900" d:DesignWidth="1200"
+             Background="#0E202C" FontFamily="{StaticResource Police}"
+             UseLayoutRounding="True">
 
+    <!-- D'après la maquette (page d'accueil) -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid MaxWidth="1136" Margin="32,44,32,48">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="32"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-    <Grid Margin="130,40">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="10"/>
-            <ColumnDefinition Width="250"/>
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="30"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+            <!-- ===== HAUT : présentation + Sudoku du jour ===== -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="400"/>
+                </Grid.ColumnDefinitions>
 
-        <!-- GAUCHE : présentation + boutons -->
-        <StackPanel Grid.Column="0" VerticalAlignment="Center" Background="#1A2A3A">
-            <TextBlock Text="Un défi par jour. Un seul classement." Foreground="White"
-                       FontSize="36" FontWeight="Bold" TextWrapping="Wrap"/>
-            <TextBlock Foreground="#8A9AAA" FontSize="13" TextWrapping="Wrap" Margin="0,10,0,0" MaxWidth="480" HorizontalAlignment="Left"
-           Text="La plateforme de jeux qui fait s'affronter les employés de plusieurs entreprises. Choisissez votre niveau, résolvez le Sudoku du jour le plus vite possible et visez la première place de la semaine."/>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,40,0">
+                    <Border Background="#182939" BorderBrush="#283949" BorderThickness="1" CornerRadius="15" Height="30" Padding="13,0"
+                            HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Fill="#3DD68C" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Sudoku du jour disponible" FontSize="13" FontWeight="SemiBold" Foreground="#A9BACA"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
 
-            <StackPanel Orientation="Horizontal" Margin="0,15">
-                <!-- TEMP -->
-                <Button Content="Voir les jeux →" Command="{Binding ViewGamesCommand}"
-                        Background="#F5B83D" Padding="15,8" Margin="0,0,10,0"/>
-                <!-- TEMP -->
-                <Button Content="Consulter le leaderboard" Command="{Binding LeaderboardCommand}"
-                        Padding="15,8"/>
-            </StackPanel>
-        </StackPanel>
+                    <TextBlock FontFamily="{StaticResource PoliceTitre}" FontSize="46" FontWeight="ExtraBold" Foreground="#EBF5FF"
+                               LineHeight="54" TextWrapping="Wrap" Margin="0,20,0,0"><Run Text="Un défi par jour."/><LineBreak/><Run Text="Un seul classement."/></TextBlock>
 
-        <!-- DROITE : carte Sudoku du jour -->
-        <Border Grid.Row="0" Grid.Column="2" Background="#1A2A3A" CornerRadius="8" Padding="15" Grid.ColumnSpan="2">
-            <StackPanel>
-                <TextBlock Text="Sudoku du jour" Foreground="White" FontWeight="Bold" FontSize="16"/>
-                <TextBlock Text="{Binding ChallengeDate}" Foreground="#8A9AAA" FontSize="11" Margin="0,2,0,0"/>
+                    <TextBlock Foreground="#A9BBC9" FontSize="16" LineHeight="26" TextWrapping="Wrap" Margin="0,18,0,0" MaxWidth="500"
+                               HorizontalAlignment="Left"
+                               Text="La plateforme de jeux qui fait s'affronter les employés de plusieurs entreprises. Choisissez votre niveau, résolvez le Sudoku du jour le plus vite possible et visez la première place de la semaine."/>
 
-                <!-- Activité du jour -->
-                <Border Background="#223447" CornerRadius="6" Padding="10" Margin="0,25,0,25">
-                    <TextBlock Text="{Binding TodayActivityText}" Foreground="#C8D2DC" FontSize="12"
-                   TextWrapping="Wrap" TextAlignment="Center"/>
-                </Border>
-
-                <!-- TEMP -->
-                <Button Content="Jouer" Command="{Binding PlayCommand}"
-            Background="#F5B83D" Padding="8"/>
-            </StackPanel>
-        </Border>
-
-        <!-- BAS : top de la semaine -->
-        <Border Grid.Row="1" Grid.ColumnSpan="1" Background="#1A2A3A" CornerRadius="8" Padding="15" Margin="0,30,0,0" Grid.RowSpan="2">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <!-- Titre + sous-titre -->
-                <StackPanel Grid.Row="0">
-                    <TextBlock Text="Top de la semaine" Foreground="White" FontWeight="Bold" FontSize="16"/>
-                    <TextBlock Text="{Binding WeekSubtitle}" Foreground="#8A9AAA" FontSize="11"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
+                        <Button Style="{StaticResource BoutonPrincipal}" Content="Voir les jeux  →" Command="{Binding ViewGamesCommand}"
+                                Margin="0,0,12,0"/>
+                        <Button Style="{StaticResource BoutonSecondaire}" Content="Consulter le leaderboard"
+                                Command="{Binding LeaderboardCommand}"/>
+                    </StackPanel>
                 </StackPanel>
 
-                <!-- TEMP -->
-                <Button Grid.Row="0" Content="Tout voir" Command="{Binding LeaderboardCommand}"
-            HorizontalAlignment="Right" VerticalAlignment="Top"
-            Background="Transparent" Foreground="#C8D2DC" BorderThickness="0"/>
+                <Border Grid.Column="1" Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="10"
+                                    RenderOptions.BitmapScalingMode="HighQuality">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Assets/images/SudokuBanner.png" Stretch="UniformToFill"/>
+                                </Border.Background>
+                            </Border>
 
-                <!-- Les 5 premiers -->
-                <ItemsControl Grid.Row="1" ItemsSource="{Binding WeekTop}" Margin="0,10,0,0">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="#223447" CornerRadius="6" Padding="10,6" Margin="0,3">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="30"/>
-                                        <ColumnDefinition Width="40"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
+                            <!-- Temps restant avant le prochain défi (même compteur que la page Games) -->
+                            <Border DockPanel.Dock="Right" Background="#0E202C" CornerRadius="8" Padding="11,7" VerticalAlignment="Center"
+                                    ToolTip="Temps restant avant le prochain défi">
+                                <StackPanel Orientation="Horizontal">
+                                    <!-- Horloge -->
+                                    <Path Data="M7,0.7 A6.3,6.3 0 1 0 7,13.3 A6.3,6.3 0 1 0 7,0.7 M7,3.5 V7 L9.3,8.5" Stroke="#A9BACA" StrokeThickness="1.3"
+                                          Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="{Binding DataContext.GameVM.RemainingTime, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="14" FontWeight="Bold" Foreground="#F6FDFF"/>
+                                </StackPanel>
+                            </Border>
 
-                                    <TextBlock Text="{Binding Rank}" Foreground="#F5B83D" FontWeight="Bold"
-                                   VerticalAlignment="Center"/>
+                            <StackPanel VerticalAlignment="Center" Margin="12,0">
+                                <TextBlock Style="{StaticResource TitreCarte}" Text="Sudoku du jour"/>
+                                <TextBlock Style="{StaticResource TexteDiscret}" Text="{Binding ChallengeDate}"/>
+                            </StackPanel>
+                        </DockPanel>
 
-                                    <!-- Pastille avec les initiales -->
-                                    <Border Grid.Column="1" Width="30" Height="30" CornerRadius="15" Background="#3A5068">
-                                        <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="11" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <!-- Choix du niveau -->
+                        <DockPanel Margin="0,18,0,0">
+                            <Button DockPanel.Dock="Left" Style="{StaticResource BoutonSecondaire}" Background="#0E202C" Width="38" Height="46" Padding="0"
+                                    Margin="0,0,8,0" Command="{Binding PreviousDifficultyCommand}" AutomationProperties.Name="Niveau précédent">
+                                <Path Data="M5,0 L0,5 L5,10" Stroke="#F6FDFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BoutonSecondaire}" Background="#0E202C" Width="38" Height="46" Padding="0"
+                                    Margin="8,0,0,0" Command="{Binding NextDifficultyCommand}" AutomationProperties.Name="Niveau suivant">
+                                <Path Data="M0,0 L5,5 L0,10" Stroke="#F6FDFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                            <ListBox Style="{StaticResource SegmentsLarges}" ItemContainerStyle="{StaticResource SegmentDifficulte}" Height="46"
+                                     ItemsSource="{Binding Difficulties}" SelectedItem="{Binding Difficulty}" AutomationProperties.Name="Niveau"/>
+                        </DockPanel>
+
+                        <!-- Grille décorative floutée : la vraie n'apparaît qu'au lancement -->
+                        <Grid Height="186" Margin="0,16" ClipToBounds="True">
+                            <Rectangle>
+                                <Rectangle.Fill>
+                                    <DrawingBrush TileMode="Tile" Viewport="0,0,39,39" ViewportUnits="Absolute">
+                                        <DrawingBrush.Drawing>
+                                            <DrawingGroup>
+                                                <GeometryDrawing Brush="#14232F" Geometry="M0,0 H39 V39 H0 Z"/>
+                                                <GeometryDrawing Brush="#22364A" Geometry="M3,3 H36 V36 H3 Z"/>
+                                            </DrawingGroup>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </Rectangle.Fill>
+                                <Rectangle.Effect>
+                                    <BlurEffect Radius="7"/>
+                                </Rectangle.Effect>
+                            </Rectangle>
+
+                            <StackPanel VerticalAlignment="Center">
+                                <Border Width="46" Height="46" CornerRadius="23" Background="#0E202C" BorderBrush="#3A4F62" BorderThickness="1"
+                                        HorizontalAlignment="Center">
+                                    <!-- Cadenas -->
+                                    <Path Data="M2,8 H14 V17 H2 Z M4.5,8 V5 A3.5,3.5 0 0 1 11.5,5 V8" Stroke="#F6FDFF" StrokeThickness="1.5"
+                                          StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="17"/>
+                                </Border>
+                                <TextBlock Text="Grille révélée au lancement" FontSize="15" FontWeight="Bold" Foreground="#F6FDFF"
+                                           HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                <TextBlock Text="Le chrono démarre à l'affichage." FontSize="13" Foreground="#C8D2DC"
+                                           HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Style="{StaticResource BoutonPrincipal}" Content="{Binding Difficulty}" ContentStringFormat="Jouer en {0}"
+                                Command="{Binding PlayCommand}"/>
+
+                        <!-- Activité du jour -->
+                        <TextBlock Style="{StaticResource TexteDiscret}" Text="{Binding TodayActivityText}" TextAlignment="Center"
+                                   Margin="0,12,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ===== BAS : top de la semaine + mes duels ===== -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="340"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,16">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BoutonSecondaire}" Content="Tout voir"
+                                    Command="{Binding LeaderboardCommand}" Height="34" Padding="14,0" FontSize="13"/>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TitreCarte}" Text="Top de la semaine"/>
+                                <TextBlock Style="{StaticResource TexteDiscret}" Text="{Binding WeekSubtitle}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Message quand le classement est vide -->
+                        <TextBlock Text="Connecte-toi pour voir le classement de ta compagnie. Les points arrivent à la clôture de chaque journée.">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource TexteDiscret}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WeekTop.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <!-- Les 5 premiers -->
+                        <ItemsControl ItemsSource="{Binding WeekTop}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1E3142" CornerRadius="8" Padding="14,8" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock x:Name="Rang" Text="{Binding Rank}" FontSize="15" FontWeight="Bold" Foreground="#8FA3B5"
+                                                       VerticalAlignment="Center"/>
+
+                                            <!-- Pastille avec les initiales -->
+                                            <Border Style="{StaticResource Avatar}" Grid.Column="1" Width="34" Height="34" CornerRadius="17">
+                                                <TextBlock Text="{Binding Initials}" Foreground="#F2FBFF" FontSize="12" FontWeight="Bold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0">
+                                                <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="#F5FAFE"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Department}" FontSize="12" Foreground="#A7B8CA"/>
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="3" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="#F5FAFE"><Run Text="{Binding Points, Mode=OneWay}"/><Run Text=" pts" FontSize="12" FontWeight="Normal" Foreground="#A7B8CA"/></TextBlock>
+                                        </Grid>
                                     </Border>
 
-                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0">
-                                        <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Department}" Foreground="#8A9AAA" FontSize="11"/>
-                                    </StackPanel>
+                                    <DataTemplate.Triggers>
+                                        <!-- Podium : or / argent / bronze -->
+                                        <DataTrigger Binding="{Binding Rank}" Value="1">
+                                            <Setter TargetName="Rang" Property="Foreground" Value="#F5B73C"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Rank}" Value="2">
+                                            <Setter TargetName="Rang" Property="Foreground" Value="#C3D0D9"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Rank}" Value="3">
+                                            <Setter TargetName="Rang" Property="Foreground" Value="#D79A6E"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                                    <TextBlock Grid.Column="3" VerticalAlignment="Center" Foreground="White">
-                            <Run Text="{Binding Points, Mode=OneWay}" FontWeight="Bold"/>
-                            <Run Text=" pts" Foreground="#8A9AAA" FontSize="11"/>
-                                    </TextBlock>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                        <!-- Grand gagnant de la semaine dernière : encadré pointillé, masqué s'il n'y en a pas -->
+                        <Grid Margin="0,10,0,0">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LastWeekWinner}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Rectangle Stroke="#3A4F62" StrokeDashArray="3,3" RadiusX="8" RadiusY="8"/>
+                            <DockPanel Margin="14,12">
+                                <Path DockPanel.Dock="Left" Data="{StaticResource Couronne}" Fill="#F5B83D" Stretch="Uniform" Width="15" Height="14"
+                                      VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding LastWeekWinner}" FontSize="14" Foreground="#C8D2DC" TextWrapping="Wrap"/>
+                            </DockPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
-                <!-- Grand gagnant de la semaine dernière -->
-                <TextBlock Grid.Row="2" Text="{Binding LastWeekWinner}" Foreground="#C8D2DC" FontSize="12" Margin="0,10,0,0"/>
+                <Border Grid.Column="2" Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource TitreCarte}" Text="Mes duels"/>
+                        <TextBlock Style="{StaticResource TexteDiscret}" Text="Bats mon temps !" Margin="0,0,0,16"/>
+
+                        <!-- La liste des duels : filet de couleur selon le résultat -->
+                        <ItemsControl ItemsSource="{Binding MyDuels}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Duel" Background="#1E3142" BorderBrush="#3A5068" BorderThickness="3,0,0,0" CornerRadius="8"
+                                            Padding="13,10" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Status}" Foreground="#F5FAFE" FontWeight="Bold" FontSize="14"/>
+                                            <TextBlock Text="{Binding Description}" Foreground="#C8D2DC" FontSize="12" TextWrapping="Wrap"
+                                                       Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Status}" Value="🏆 Gagné">
+                                            <Setter TargetName="Duel" Property="BorderBrush" Value="#3DD68C"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="❌ Perdu">
+                                            <Setter TargetName="Duel" Property="BorderBrush" Value="#FF6B6B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="⏳ En attente">
+                                            <Setter TargetName="Duel" Property="BorderBrush" Value="#F5B83D"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Message quand la liste est vide -->
+                        <TextBlock Style="{StaticResource TexteDiscret}" Text="{Binding DuelsHint}"/>
+                    </StackPanel>
+                </Border>
             </Grid>
-        </Border>
-
-        <!-- DROITE BAS : mes duels -->
-        <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="2" Background="#1A2A3A" CornerRadius="8" Padding="15" Margin="0,30,0,0">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <StackPanel Grid.Row="0">
-                    <TextBlock Text="Mes duels" Foreground="White" FontWeight="Bold" FontSize="16"/>
-                    <TextBlock Text="Bats mon temps !" Foreground="#8A9AAA" FontSize="11"/>
-                </StackPanel>
-
-                <!-- Message quand la liste est vide -->
-                <TextBlock Grid.Row="1" Text="{Binding DuelsHint}" Foreground="#8A9AAA" FontSize="12"
-                   TextWrapping="Wrap" Margin="0,10,0,0"/>
-
-                <!-- La liste des duels  -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
-                    <ItemsControl ItemsSource="{Binding MyDuels}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="#223447" CornerRadius="6" Padding="10,6" Margin="0,3">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Status}" Foreground="White" FontWeight="Bold" FontSize="12"/>
-                                        <TextBlock Text="{Binding Description}" Foreground="#C8D2DC" FontSize="11"
-                                           TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </Grid>
-        </Border>
-
-    </Grid>
+        </Grid>
+    </ScrollViewer>
 </UserControl>

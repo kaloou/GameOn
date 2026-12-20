@@ -14,9 +14,37 @@ namespace GameOn.ViewModels
         public RelaisCommande ViewGamesCommand { get; }
         public RelaisCommande PlayCommand { get; }
         public RelaisCommande LeaderboardCommand { get; }
+        public RelaisCommande PreviousDifficultyCommand { get; }
+        public RelaisCommande NextDifficultyCommand { get; }
         private readonly LeaderboardService leaderboard;
         private readonly ScoreService scores;
         private readonly SessionService session;
+
+        // Niveau choisi sur la carte « Sudoku du jour »
+        public List<string> Difficulties { get; } = new() { "Easy", "Normal", "Hard" };
+
+        private string difficulty = "Normal";
+        public string Difficulty
+        {
+            get => difficulty;
+            set
+            {
+                if (value == null || value == difficulty) return; // null : un Ctrl+clic désélectionne
+                difficulty = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private void MoveDifficulty(int step) =>
+            Difficulty = Difficulties[(Difficulties.IndexOf(Difficulty) + step + Difficulties.Count) % Difficulties.Count];
+
+        // Série de jours consécutifs joués (pastille de la barre du haut)
+        private int streak;
+        public int Streak
+        {
+            get => streak;
+            private set { streak = value; OnPropertyChanged(); }
+        }
 
         // Top 5 de la semaine (niveau Normal)
         private List<LigneClassement> weekTop = new();
@@ -65,11 +93,13 @@ namespace GameOn.ViewModels
         }
 
 
-        public HomeViewModel(Action viewGames, Action play, Action viewLeaderboard, LeaderboardService leaderboard, 
+        public HomeViewModel(Action viewGames, Action<string> play, Action viewLeaderboard, LeaderboardService leaderboard, 
             ScoreService scores, SessionService session, DuelService duels)
         {
             ViewGamesCommand = new RelaisCommande(viewGames);
-            PlayCommand = new RelaisCommande(play);
+            PlayCommand = new RelaisCommande(() => play(Difficulty));
+            PreviousDifficultyCommand = new RelaisCommande(() => MoveDifficulty(-1));
+            NextDifficultyCommand = new RelaisCommande(() => MoveDifficulty(1));
             LeaderboardCommand = new RelaisCommande(viewLeaderboard);
 
             this.leaderboard = leaderboard;
@@ -84,6 +114,8 @@ namespace GameOn.ViewModels
         {
             try
             {
+                Streak = session.User == null ? 0 : await leaderboard.GetStreakAsync(session.User.EmployeeId, SeedData.SudokuGameId);
+
                 // Top de la semaine (niveau Normal)
                 DateTime thisWeek = LeaderboardService.WeekStart(DateTime.Today);
                 DateTime lastWeek = thisWeek.AddDays(-7);
@@ -99,11 +131,11 @@ namespace GameOn.ViewModels
                     int companyId = session.User.Department.CompanyId;
                     await scores.FinalizePastDaysAsync();
 
-                    List<PlayerScore> week = await scores.GetLeaderboardAsync(companyId, SeedData.SudokuGameId, Difficulty.MEDIUM, thisWeek, DateTime.Today, live: false);
+                    List<PlayerScore> week = await scores.GetLeaderboardAsync(companyId, SeedData.SudokuGameId, Models.Difficulty.MEDIUM, thisWeek, DateTime.Today, live: false);
                     WeekTop = week.Take(5).Select((p, i) => LigneClassement.From(p, i + 1)).ToList();
 
                     // Grand gagnant de la semaine dernière
-                    winner = (await scores.GetLeaderboardAsync(companyId, SeedData.SudokuGameId, Difficulty.MEDIUM, lastWeek, thisWeek.AddDays(-1), live: false))
+                    winner = (await scores.GetLeaderboardAsync(companyId, SeedData.SudokuGameId, Models.Difficulty.MEDIUM, lastWeek, thisWeek.AddDays(-1), live: false))
                         .Take(1).Select((p, i) => LigneClassement.From(p, i + 1)).ToList();
                 }
 
@@ -113,7 +145,7 @@ namespace GameOn.ViewModels
                 }
                 else
                 {
-                    LastWeekWinner = $"👑 Grand gagnant semaine {ISOWeek.GetWeekOfYear(lastWeek)} : {winner[0].Name} · {winner[0].Points} pts";
+                    LastWeekWinner = $"Grand gagnant semaine {ISOWeek.GetWeekOfYear(lastWeek)} : {winner[0].Name} · {winner[0].Points} pts";
                 }
 
                 // Activité du jour (carte Sudoku du jour)

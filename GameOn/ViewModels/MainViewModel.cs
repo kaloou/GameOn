@@ -49,6 +49,9 @@ namespace GameOn.ViewModels
         public RelaisCommande SudokuCommand { get; }
 
 
+        // Nom de la page ouverte, pour souligner son lien dans la barre du haut
+        public string CurrentPage => _currentViewModel.GetType().Name;
+
         public BaseViewModel CurrentViewModel
         {
             get => _currentViewModel;
@@ -66,6 +69,7 @@ namespace GameOn.ViewModels
 
                         _currentViewModel = value;
                         OnPropertyChanged();
+                        OnPropertyChanged(nameof(CurrentPage));
 
                         if (value is HomeViewModel home)
                         {
@@ -138,7 +142,7 @@ namespace GameOn.ViewModels
 
             GameVM = new GameViewModel(
                 back: () => CurrentViewModel = HomeVM,
-                play: StartSudoku,
+                play: () => StartSudoku(),
                 battleRobot: StartBattleRobot,
                 blackOps: StartBlackOps);
 
@@ -154,7 +158,7 @@ namespace GameOn.ViewModels
             LeaderboardCommand = new RelaisCommande(ShowLeaderboard);
             HallOfFameCommand = new RelaisCommande(() => CurrentViewModel = HallOfFameVM);
             LoginCommand = new RelaisCommande(() => CurrentViewModel = LoginVM);
-            SudokuCommand = new RelaisCommande(StartSudoku);
+            SudokuCommand = new RelaisCommande(() => StartSudoku());
 
             LogoutCommand = new RelaisCommande(() =>
             {
@@ -233,30 +237,28 @@ namespace GameOn.ViewModels
             }
             catch (Exception)
             {
-                MessageBox.Show("Connexion à la base de données impossible. Réessayez plus tard.");
+                MessageWindow.Show("Connexion impossible", "Connexion à la base de données impossible. Réessayez plus tard.");
                 return false;
             }
 
             if (!accessible)
             {
-                MessageBox.Show($"{gameName} n'est pas disponible pour votre département.",
-                                "Accès refusé", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageWindow.Show("Accès refusé", $"{gameName} n'est pas disponible pour votre département.");
             }
             return accessible;
         }
 
         // Lancement du Sudoku après sélection de la difficulté
-        private async void StartSudoku()
+        private async void StartSudoku(string level = "Normal")
         {
             if (!await CanPlayAsync(SeedData.SudokuGameId, "Le Sudoku")) return;
 
             // Premier joueur après minuit : clôture les scores des jours passés (en arrière-plan)
             _ = FinalizeScoresAsync();
 
-            DifficultyWindow window = new DifficultyWindow();
-            window.Owner = Application.Current.MainWindow;
+            DifficultyWindow window = new DifficultyWindow(level);
 
-            if (window.ShowDialog() == true)
+            if (MessageWindow.ShowOver(window) == true)
             {
                 SudokuVM = new SudokuViewModel(
                             back: () => CurrentViewModel = HomeVM,
@@ -264,7 +266,8 @@ namespace GameOn.ViewModels
                             session: Session,
                             sessions: _sessions,
                             challenges: _challenges,
-                            duels: _duels);
+                            duels: _duels,
+                            scores: _scores);
                 OnPropertyChanged(nameof(SudokuVM));
                 CurrentViewModel = SudokuVM;
             }
@@ -281,7 +284,7 @@ namespace GameOn.ViewModels
             }
             catch (Win32Exception)
             {
-                MessageBox.Show("Battle Robot est introuvable : lancez \"git submodule update --init\" puis recompilez la solution.");
+                MessageWindow.Show("Jeu introuvable", "Battle Robot est introuvable : lancez \"git submodule update --init\" puis recompilez la solution.");
             }
         }
 
@@ -298,7 +301,7 @@ namespace GameOn.ViewModels
             }
             catch (Win32Exception)
             {
-                MessageBox.Show("Impossible d'ouvrir le navigateur.");
+                MessageWindow.Show("Black Ops", "Impossible d'ouvrir le navigateur.");
             }
         }
 

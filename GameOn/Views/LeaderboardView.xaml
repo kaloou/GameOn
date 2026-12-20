@@ -13,95 +13,6 @@
 
     <!-- Mesures relevées sur la maquette (page Leaderboard, 1440 px de large) : 1 px maquette = 1 px WPF -->
     <UserControl.Resources>
-        <!-- ===== Boutons segmentés (ListBox à sélection unique) ===== -->
-        <Style x:Key="Segment" TargetType="ListBoxItem">
-            <Setter Property="Margin" Value="2,0"/>
-            <Setter Property="Padding" Value="14,0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#A9BACA"/>
-            <Setter Property="FontFamily" Value="{StaticResource Police}"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Foreground" Value="#DCE6EF"/>
-                </Trigger>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#2B4156"/>
-                    <Setter Property="Foreground" Value="#F8FDFF"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Difficulté : une couleur par niveau quand il est sélectionné -->
-        <Style x:Key="SegmentDifficulte" TargetType="ListBoxItem" BasedOn="{StaticResource Segment}">
-            <Style.Triggers>
-                <!-- ponytail: Easy sélectionné n'apparaît pas sur la maquette, vert choisi pour suivre la logique des couleurs -->
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
-                        <Condition Binding="{Binding}" Value="Easy"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="#2C4A40"/>
-                    <Setter Property="Foreground" Value="#7DD3A0"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
-                        <Condition Binding="{Binding}" Value="Normal"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="#2B4156"/>
-                    <Setter Property="Foreground" Value="#8CC2F2"/>
-                </MultiDataTrigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
-                        <Condition Binding="{Binding}" Value="Hard"/>
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="#463B43"/>
-                    <Setter Property="Foreground" Value="#F99A97"/>
-                </MultiDataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="Segments" TargetType="ListBox">
-            <Setter Property="Height" Value="50"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="ItemContainerStyle" Value="{StaticResource Segment}"/>
-            <Setter Property="ItemsPanel">
-                <Setter.Value>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal"/>
-                    </ItemsPanelTemplate>
-                </Setter.Value>
-            </Setter>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBox">
-                        <Border Background="#182939" BorderBrush="#283949" BorderThickness="1" CornerRadius="10" Padding="2,4">
-                            <ItemsPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- ===== Bouton Hall of Fame (doré, grisé quand désactivé) ===== -->
         <Style x:Key="BoutonHallOfFame" TargetType="Button">
             <Setter Property="Width" Value="136"/>
@@ -150,8 +61,7 @@
             <!-- ===== En-tête ===== -->
             <Grid Height="150">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,55,0,0">
-                    <TextBlock Text="Leaderboard" FontFamily="{StaticResource PoliceTitre}" FontSize="44" FontWeight="ExtraBold"
-                               Foreground="#EBF5FF"/>
+                    <TextBlock Text="Leaderboard" Style="{StaticResource TitrePage}"/>
 
                 </StackPanel>
 
@@ -161,7 +71,7 @@
                 <Button Style="{StaticResource BoutonHallOfFame}" Command="{Binding HallOfFameCommand}"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,80,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <Path Data="M5,16 L3,5 L8.5,10 L12,4 L15.5,10 L21,5 L19,16 Z M5,18 H19 V19 C19,19.6 18.6,20 18,20 H6 C5.4,20 5,19.6 5,19 Z"
+                        <Path Data="{StaticResource Couronne}"
                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               Stretch="Fill" Width="12" Height="11.67" VerticalAlignment="Center"/>
                         <TextBlock Text="Hall of Fame" Margin="11,0,0,0" VerticalAlignment="Center"/>
@@ -197,8 +107,8 @@
                     <ItemsControl ItemsSource="{Binding Rows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="#233648" BorderThickness="0,1,0,0">
-                                    <Grid Height="60">
+                                <Border x:Name="Ligne" BorderBrush="#233648" BorderThickness="0,1,0,0">
+                                    <Grid Height="60" Background="Transparent">
                                         <!-- Rang : pastille or / argent / bronze pour le podium -->
                                         <Border x:Name="Pastille" Width="30" Height="30" CornerRadius="15" Background="Transparent"
                                                 HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0">
@@ -208,7 +118,7 @@
                                         </Border>
 
                                         <!-- Avatar : couleur selon le département -->
-                                        <Border x:Name="Avatar" Width="36" Height="36" CornerRadius="18" Background="#2D4F6B"
+                                        <Border Style="{StaticResource Avatar}" Width="36" Height="36" CornerRadius="18"
                                                 HorizontalAlignment="Left" VerticalAlignment="Center" Margin="92,0,0,0">
                                             <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource Police}" FontSize="14"
                                                        FontWeight="Bold" Foreground="#F2FBFF"
@@ -228,6 +138,9 @@
                                 </Border>
 
                                 <DataTemplate.Triggers>
+                                    <Trigger SourceName="Ligne" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Ligne" Property="Background" Value="#1E3142"/>
+                                    </Trigger>
                                     <DataTrigger Binding="{Binding Rank}" Value="1">
                                         <Setter TargetName="Pastille" Property="Background" Value="#F5B73C"/>
                                         <Setter TargetName="Rank" Property="Foreground" Value="#0B1A1F"/>
@@ -240,23 +153,27 @@
                                         <Setter TargetName="Pastille" Property="Background" Value="#D79A6E"/>
                                         <Setter TargetName="Rank" Property="Foreground" Value="#0B1A1F"/>
                                     </DataTrigger>
-
-                                    <DataTrigger Binding="{Binding Department}" Value="Assurance qualité">
-                                        <Setter TargetName="Avatar" Property="Background" Value="#44486E"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Department}" Value="Analyse d'affaires">
-                                        <Setter TargetName="Avatar" Property="Background" Value="#2F5A56"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Department}" Value="Gestion de projet">
-                                        <Setter TargetName="Avatar" Property="Background" Value="#5F4D33"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Department}" Value="Analyse d'applications">
-                                        <Setter TargetName="Avatar" Property="Background" Value="#56446A"/>
-                                    </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+
+                    <!-- Aucun résultat pour ces filtres -->
+                    <StackPanel Margin="24,44">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Rows.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Style="{StaticResource TitreCarte}" Text="Aucun score à afficher" HorizontalAlignment="Center"/>
+                        <TextBlock Style="{StaticResource TexteDiscret}" FontSize="14" TextAlignment="Center" Margin="0,6,0,0"
+                                   Text="Essaie une autre période, un autre niveau ou un autre département."/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

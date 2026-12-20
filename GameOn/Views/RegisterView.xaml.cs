@@ -1,4 +1,5 @@
-﻿using GameOn.ViewModels;
+﻿using GameOn.Services;
+using GameOn.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -22,6 +23,19 @@ namespace GameOn.Views
         public RegisterView()
         {
             InitializeComponent();
+
+            // Le PasswordBox ne permet pas de binding : longueur max fixée ici
+            PasswordInput.MaxLength = AccountValidator.PasswordMaxLength;
+            ConfirmInput.MaxLength = AccountValidator.PasswordMaxLength;
+
+            Loaded += (_, _) =>
+            {
+                // Les champs sont vides à l'ouverture : on oublie aussi les mots de passe précédents
+                // (seulement s'il y en a, sinon l'erreur « obligatoire » s'afficherait dès l'ouverture)
+                if (DataContext is RegisterViewModel vm && (vm.Password.Length > 0 || vm.ConfirmPassword.Length > 0))
+                    vm.Password = vm.ConfirmPassword = string.Empty;
+                EmailBox.Focus();
+            };
         }
 
         private void Password_PasswordChanged(object sender, RoutedEventArgs e)

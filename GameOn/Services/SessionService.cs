@@ -21,6 +21,7 @@ namespace GameOn.Services
                 OnPropertyChanged(nameof(IsLoggedIn));
                 OnPropertyChanged(nameof(IsLoggedOut));
                 OnPropertyChanged(nameof(DisplayName));
+                OnPropertyChanged(nameof(Initials));
                 OnPropertyChanged(nameof(IsAdmin));
             }
         }
@@ -28,6 +29,7 @@ namespace GameOn.Services
         public bool IsLoggedIn => User != null;
         public bool IsLoggedOut => User == null;
         public string DisplayName => User == null ? "" : $"{User.Firstname} {User.Lastname}";
+        public string Initials => $"{User?.Firstname.FirstOrDefault()}{User?.Lastname.FirstOrDefault()}".ToUpper();
         public bool IsAdmin => User?.Role == Role.ADMIN;
 
         public void Open(Employee employee) => User = employee;

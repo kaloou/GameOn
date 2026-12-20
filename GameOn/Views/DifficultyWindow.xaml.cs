@@ -1,15 +1,5 @@
-﻿using GameOn.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using GameOn.Models;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace GameOn.Views
 {
@@ -21,19 +11,26 @@ namespace GameOn.Views
         // Difficulté choisie par le joueur
         public Difficulty SelectedDifficulty { get; private set; }
 
-        public DifficultyWindow()
+        // level : niveau présélectionné (Easy, Normal ou Hard)
+        public DifficultyWindow(string level)
         {
             InitializeComponent();
+            LevelList.SelectedItem = level;
         }
 
         private void Play_Button_Click(object sender, RoutedEventArgs e)
         {
-            if (DifficultyComboBox.SelectedItem is ComboBoxItem item &&
-                Enum.TryParse(item.Tag?.ToString(), out Difficulty difficulty))
+            // -1 : un Ctrl+clic a désélectionné un choix
+            if (LevelList.SelectedIndex < 0 || ModeList.SelectedIndex < 0) return;
+
+            bool casual = ModeList.SelectedIndex == 1;
+            SelectedDifficulty = LevelList.SelectedIndex switch
             {
-                SelectedDifficulty = difficulty;
-                DialogResult = true;
-            }
+                0 => casual ? Difficulty.EASY_CASUAL : Difficulty.EASY,
+                1 => casual ? Difficulty.MEDIUM_CASUAL : Difficulty.MEDIUM,
+                _ => casual ? Difficulty.HARD_CASUAL : Difficulty.HARD
+            };
+            DialogResult = true;
         }
     }
 }

@@ -1,0 +1,50 @@
+﻿<UserControl x:Class="GameOn.Views.AuthBanner"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:GameOn.Views"
+             xmlns:vm="clr-namespace:GameOn.ViewModels"
+             mc:Ignorable="d"
+             
+             d:DesignHeight="400" d:DesignWidth="676"
+             Background="#0E202C" FontFamily="{StaticResource Police}"
+             UseLayoutRounding="True">
+
+    <!-- Visuel commun à la connexion et à l'inscription : les jeux et l'accroche -->
+    <UserControl.Resources>
+        <Style x:Key="Vignette" TargetType="Border">
+            <Setter Property="Width" Value="206"/>
+            <Setter Property="Height" Value="206"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Margin" Value="0,0,14,0"/>
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+        <StackPanel Width="660">
+            <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource Vignette}">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/images/SudokuBanner.png" Stretch="UniformToFill"/>
+                    </Border.Background>
+                </Border>
+                <Border Style="{StaticResource Vignette}">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/images/BattleRobotBanner.png" Stretch="UniformToFill"/>
+                    </Border.Background>
+                </Border>
+                <Border Style="{StaticResource Vignette}" Margin="0">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/images/BlackOpsBanner.jpg" Stretch="UniformToFill"/>
+                    </Border.Background>
+                </Border>
+            </StackPanel>
+
+            <TextBlock Text="Votre série vous attend." Style="{StaticResource TitrePage}" Margin="0,22,0,8"/>
+            <TextBlock Style="{StaticResource TexteDiscret}" FontSize="16" LineHeight="25" MaxWidth="480" HorizontalAlignment="Left"
+                       Text="Connectez-vous pour enregistrer vos temps, cumuler vos points et apparaître au classement de votre département."/>
+        </StackPanel>
+    </Viewbox>
+</UserControl>

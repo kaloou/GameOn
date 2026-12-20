@@ -9,6 +9,15 @@ using System.Windows.Documents;
 
 namespace GameOn.Models.Sudoku
 {
+    // Related : même ligne, colonne ou bloc que la case sélectionnée ; SameValue : même chiffre
+    public enum CellHighlight
+    {
+        None,
+        Related,
+        SameValue,
+        Selected,
+    }
+
     public class SudokuCell : INotifyPropertyChanged
     {
         // Valeur de la case (entre 0 et 9), avec 0 uniquement comme valeur de case vide
@@ -168,20 +177,27 @@ namespace GameOn.Models.Sudoku
 			get
 			{
 				return new Thickness(
-					Column % 3 == 0 ? 3 : 1, // Bordure de gauche
-					Row % 3 == 0 ? 3 : 1,    // Bordure du haut
-					1,                       // Bordure de droite
-					1                        // Bordure du bas
+					Column is 3 or 6 ? 3 : 0, // Séparation à gauche du bloc
+					Row is 3 or 6 ? 3 : 0,    // Séparation au-dessus du bloc
+					0,
+					0
 				);
 			}
 		}
 
-		// Épaisseur des chiffres (en gras, s'il s'agit d'une case modifiable 0)
-		public FontWeight IsBold
+		// Surlignage de la case selon la case sélectionnée
+		private CellHighlight highlight;
+
+		public CellHighlight Highlight
 		{
-			get
+			get { return highlight; }
+			set
 			{
-				return CellValue != 0 ? FontWeights.Bold : FontWeights.Normal;
+				if (highlight != value)
+				{
+					highlight = value;
+					OnPropertyChanged();
+				}
 			}
 		}
 
