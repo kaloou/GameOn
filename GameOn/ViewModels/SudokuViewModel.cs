@@ -141,10 +141,10 @@ namespace GameOn.ViewModels
             }
         }
 
-        // Remplit la case sélectionnée avec la bonne réponse
+        // Remplit la case sélectionnée avec la bonne réponse (entraînement seulement)
         public void RevealCell()
         {
-            if (selectedCell != null && selectedCell.IsEditable)
+            if (IsCasual && selectedCell != null && selectedCell.IsEditable)
             {
                 selectedCell.CellValue = GiveCellAnswer(selectedCell);
             }
@@ -334,7 +334,7 @@ namespace GameOn.ViewModels
         public bool CanChallenge => IsFinished && !IsCasual && Colleagues.Count > 0;
 
         // En casual, on peut demander des réponses : un duel ne serait pas équitable
-        private bool IsCasual =>
+        public bool IsCasual =>
             difficulty == Difficulty.EASY_CASUAL
             || difficulty == Difficulty.MEDIUM_CASUAL
             || difficulty == Difficulty.HARD_CASUAL;
@@ -510,22 +510,6 @@ namespace GameOn.ViewModels
             {
                 RefreshGrid();
                 _ = SaveGameAsync();
-            }
-        }
-
-        // [TEMPORAIRE] Remplissage de la grille avec la solution
-        public void SolveGrid()
-        {
-            if (solutionGrid != null && Cells.Count == 81)
-            {
-                foreach (SudokuCell cell in Cells)
-                {
-                    if (cell.IsEditable)
-                    {
-                        cell.CellValue = solutionGrid[cell.Row, cell.Column];
-                        ClearNotes(cell);
-                    }
-                }
             }
         }
 

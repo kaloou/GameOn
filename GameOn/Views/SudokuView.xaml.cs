@@ -114,15 +114,6 @@ namespace GameOn.Views
             }
         }
 
-        // [TEMPORAIRE] Affichage de la solution
-        private void SolveGrid_Button_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SudokuViewModel viewModel)
-            {
-                viewModel.SolveGrid();
-            }
-        }
-
         // Arrêt de l'actualisation du chrono (lorsque le joueur quitte la page)
         private void UserControl_Unloaded(object sender, RoutedEventArgs e)
         {

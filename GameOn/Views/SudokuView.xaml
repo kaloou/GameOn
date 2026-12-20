@@ -23,6 +23,11 @@
             <Setter Property="Height" Value="48"/>
             <Setter Property="Margin" Value="4"/>
             <Setter Property="Padding" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="Etiquette" TargetType="TextBlock" BasedOn="{StaticResource TexteDiscret}">
@@ -306,7 +311,9 @@
                                             <TextBlock Text="Effacer"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button Click="GiveCellAnswer_Click" Style="{StaticResource Touche}" ToolTip="Révèle la case sélectionnée">
+                                    <!-- Indices réservés à l'entraînement : en défi classé, ils fausseraient le classement -->
+                                    <Button Click="GiveCellAnswer_Click" Style="{StaticResource Touche}" IsEnabled="{Binding IsCasual}"
+                                            ToolTip="Révèle la case sélectionnée (entraînement seulement)" ToolTipService.ShowOnDisabled="True">
                                         <StackPanel Orientation="Horizontal">
                                             <materialDesign:PackIcon Kind="LightbulbOutline" Width="17" Height="17" VerticalAlignment="Center" Margin="0,0,9,0"/>
                                             <TextBlock Text="Indice"/>
@@ -323,12 +330,8 @@
                                 <Button Content="Confirmer la grille" Click="ConfirmGrid_Button_Click" IsEnabled="{Binding CanConfirm}"
                                         Style="{StaticResource BoutonPrincipal}" Height="50" Margin="4,12,4,0"/>
 
-                                <DockPanel Margin="4,14,4,0">
-                                    <!-- [TEMPORAIRE] Solution de la grille -->
-                                    <Button DockPanel.Dock="Right" Content="Solution (temporaire)" Click="SolveGrid_Button_Click"
-                                            Style="{StaticResource BoutonLien}" FontSize="12.5" Foreground="#A9BBC9" Focusable="False"/>
-                                    <TextBlock Text="Clavier : chiffres 1–9, flèches, Retour arrière, N (notes)." Style="{StaticResource TexteDiscret}" FontSize="12.5"/>
-                                </DockPanel>
+                                <TextBlock Text="Clavier : chiffres 1–9, flèches, Retour arrière, N (notes)." Style="{StaticResource TexteDiscret}" FontSize="12.5"
+                                           Margin="4,14,4,0"/>
                             </StackPanel>
                         </Border>
 
