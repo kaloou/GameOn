@@ -70,6 +70,7 @@
         
         <Style x:Key="SudokuNotesStyle" TargetType="ItemsControl">
             <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="Background" Value="#254661"/>
 
             <Style.Triggers>
                 <MultiDataTrigger>
