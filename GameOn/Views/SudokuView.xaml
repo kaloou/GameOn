@@ -31,6 +31,12 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.35"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="NumberButtonStyle" TargetType="Button">
@@ -64,6 +70,7 @@
         
         <Style x:Key="SudokuNotesStyle" TargetType="ItemsControl">
             <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="Background" Value="#254661"/>
 
             <Style.Triggers>
                 <MultiDataTrigger>
@@ -239,11 +246,12 @@
                         Height="22"
                         Foreground="Blue"/>
                 </Button>
-                
+
                 <Button x:Name="GiveCellAnswer"
                         Click="GiveCellAnswer_Click"
                         Style="{StaticResource CircularButtonStyle}"
-                        Background="LightGreen">
+                        Background="LightGreen"
+                        IsEnabled="{Binding IsCasualMode}">
                     <materialDesign:PackIcon
                         Kind="LightbulbOutline"
                         Width="22"
@@ -267,7 +275,7 @@
                 <Button Content="9" Style="{StaticResource NumberButtonStyle}" Click="Button_Click"/>
             </UniformGrid>
             
-            <!-- [TEMPORAIRE] Solution de la grille -->
+            <!-- [TEMPORAIRE] Solution de la grille
             <Button x:Name="SolveGrid_Button"
                     Content="Solution"
                     Click="SolveGrid_Button_Click"
@@ -277,6 +285,7 @@
                     FontWeight="Bold"
                     Foreground="White"
                     Background="SeaGreen"/>
+            -->
             
             <!-- Confirmation -->
             <Button x:Name="ConfirmGrid_Button"
