@@ -436,3 +436,5 @@ FodyWeavers.xsd
 .env
 .env.*
 !.env.example
+# Rendus individuels pour l'ecole (hors projet)
+docs/rapports/

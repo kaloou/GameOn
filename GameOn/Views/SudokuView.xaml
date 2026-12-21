@@ -19,8 +19,8 @@
     <UserControl.Resources>
         <!-- Panneau latéral : design de Mathieu (boutons ronds, pavé 3x3, bouton doré) -->
         <Style x:Key="CircularButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="45"/>
-            <Setter Property="Height" Value="45"/>
+            <Setter Property="Width" Value="76"/>
+            <Setter Property="Height" Value="76"/>
             <Setter Property="Margin" Value="3"/>
             <Setter Property="Background" Value="Gray"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -29,7 +29,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="23">
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="38">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
@@ -43,9 +43,10 @@
         </Style>
 
         <Style x:Key="NumberButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="55"/>
-            <Setter Property="Margin" Value="3"/>
-            <Setter Property="FontSize" Value="26"/>
+            <!-- Pas de hauteur fixe : les touches se partagent la hauteur laissée par le reste du panneau -->
+            <Setter Property="MinHeight" Value="55"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="FontSize" Value="30"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="#1A2A3A"/>
@@ -218,21 +219,29 @@
                     </Border>
 
                     <!-- ===== Panneau latéral (design de Mathieu) ===== -->
-                    <StackPanel Grid.Column="2" Width="190" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- Occupe toute la colonne et la hauteur de la grille : le pavé numérique prend la place restante -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
                         <!-- Chronomètre -->
-                        <TextBlock Text="{Binding FormattedTime}" FontSize="32" FontWeight="ExtraBold" Foreground="White"
-                                   HorizontalAlignment="Center" Margin="0,0,0,25" Typography.NumeralAlignment="Tabular"/>
+                        <TextBlock Text="{Binding FormattedTime}" FontSize="44" FontWeight="ExtraBold" Foreground="White"
+                                   HorizontalAlignment="Center" Margin="0,-6,0,18" Typography.NumeralAlignment="Tabular"/>
 
                         <!-- Boutons des fonctionnalités -->
-                        <UniformGrid Columns="4" Margin="0,0,0,25">
+                        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,18">
                             <Button Click="ResetGrid_Button_Click" Style="{StaticResource CircularButtonStyle}" Background="LightCoral"
                                     ToolTip="Réinitialiser la grille">
-                                <materialDesign:PackIcon Kind="Undo" Width="22" Height="22" Foreground="DarkRed"/>
+                                <materialDesign:PackIcon Kind="Undo" Width="32" Height="32" Foreground="DarkRed"/>
                             </Button>
                             <Button Click="EraseCell_Button_Click" Style="{StaticResource CircularButtonStyle}" Background="Gold"
                                     ToolTip="Effacer la case">
-                                <materialDesign:PackIcon Kind="Eraser" Width="22" Height="22" Foreground="DarkOrange"/>
+                                <materialDesign:PackIcon Kind="Eraser" Width="32" Height="32" Foreground="DarkOrange"/>
                             </Button>
                             <Button Click="SwitchNoteMode_Click" Background="LightBlue" ToolTip="Mode notes (N)">
                                 <Button.Style>
@@ -246,17 +255,17 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
-                                <materialDesign:PackIcon Kind="Pencil" Width="22" Height="22" Foreground="Blue"/>
+                                <materialDesign:PackIcon Kind="Pencil" Width="32" Height="32" Foreground="Blue"/>
                             </Button>
                             <!-- Indices réservés à l'entraînement : en défi classé, ils fausseraient le classement -->
                             <Button Click="GiveCellAnswer_Click" Style="{StaticResource CircularButtonStyle}" Background="LightGreen"
                                     IsEnabled="{Binding IsCasual}" ToolTip="Indice (entraînement seulement)" ToolTipService.ShowOnDisabled="True">
-                                <materialDesign:PackIcon Kind="LightbulbOutline" Width="22" Height="22" Foreground="DarkOliveGreen"/>
+                                <materialDesign:PackIcon Kind="LightbulbOutline" Width="32" Height="32" Foreground="DarkOliveGreen"/>
                             </Button>
                         </UniformGrid>
 
                         <!-- Clavier -->
-                        <ItemsControl ItemsSource="{Binding NumberKeys}" Focusable="False" Margin="0,0,0,25">
+                        <ItemsControl Grid.Row="2" ItemsSource="{Binding NumberKeys}" Focusable="False" Margin="-4,0,-4,14">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Rows="3" Columns="3"/>
@@ -270,17 +279,17 @@
                         </ItemsControl>
 
                         <!-- Confirmation -->
-                        <Button Content="Confirmer" Click="ConfirmGrid_Button_Click" IsEnabled="{Binding CanConfirm}"
-                                Style="{StaticResource ConfirmButtonStyle}" Height="50" FontSize="15"/>
+                        <Button Grid.Row="3" Content="Confirmer" Click="ConfirmGrid_Button_Click" IsEnabled="{Binding CanConfirm}"
+                                Style="{StaticResource ConfirmButtonStyle}" Height="60" FontSize="18"/>
 
                         <!-- Duel : défier un collègue -->
-                        <StackPanel Margin="0,25,0,0" Visibility="{Binding CanChallenge, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Grid.Row="4" Margin="0,20,0,0" Visibility="{Binding CanChallenge, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Text="Défier un collègue" Foreground="White" FontWeight="Bold" Margin="0,0,0,6"/>
                             <ComboBox ItemsSource="{Binding Colleagues}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedColleague}"/>
                             <Button Content="Bats mon temps !" Command="{Binding ChallengeCommand}" Background="#F5B83D" Padding="8" Margin="0,8,0,0"/>
                             <TextBlock Text="{Binding DuelMessage}" Foreground="#C8D2DC" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Grid>
 
                 <!-- ===== Barème ===== -->
