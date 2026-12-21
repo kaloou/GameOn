@@ -17,22 +17,62 @@
              Loaded="UserControl_Loaded">
 
     <UserControl.Resources>
-        <!-- Boutons sombres posés sur une carte : pavé numérique et outils. -->
-        <Style x:Key="Touche" TargetType="Button" BasedOn="{StaticResource BoutonSecondaire}">
-            <Setter Property="Background" Value="#0E202C"/>
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="Margin" Value="4"/>
-            <Setter Property="Padding" Value="0"/>
+        <!-- Panneau latéral : design de Mathieu (boutons ronds, pavé 3x3, bouton doré) -->
+        <Style x:Key="CircularButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="45"/>
+            <Setter Property="Height" Value="45"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Background" Value="Gray"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="23">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
             <Style.Triggers>
                 <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.4"/>
+                    <Setter Property="Opacity" Value="0.35"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="Etiquette" TargetType="TextBlock" BasedOn="{StaticResource TexteDiscret}">
-            <Setter Property="FontSize" Value="12.5"/>
+        <Style x:Key="NumberButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="55"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="FontSize" Value="26"/>
             <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#1A2A3A"/>
+            <Setter Property="BorderBrush" Value="#1A2A3E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style x:Key="ConfirmButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Goldenrod"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="Gray"/>
+                    <Setter Property="Foreground" Value="LightGray"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Barème « Comment gagner des points » -->
@@ -177,183 +217,69 @@
                         </Grid>
                     </Border>
 
-                    <StackPanel Grid.Column="2">
-                        <!-- ===== Chrono et course du jour ===== -->
-                        <Border Style="{StaticResource Carte}">
-                            <StackPanel>
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Bottom">
-                                        <TextBlock Text="COMPLÉTÉ" Style="{StaticResource Etiquette}" HorizontalAlignment="Right"/>
-                                        <TextBlock Text="{Binding CompletionText}" Style="{StaticResource TitreCarte}" FontSize="21" HorizontalAlignment="Right"/>
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Text="CHRONO" Style="{StaticResource Etiquette}"/>
-                                        <TextBlock Text="{Binding FormattedTime}" Style="{StaticResource TitrePage}" Typography.NumeralAlignment="Tabular"/>
-                                    </StackPanel>
-                                </DockPanel>
+                    <!-- ===== Panneau latéral (design de Mathieu) ===== -->
+                    <StackPanel Grid.Column="2" Width="190" HorizontalAlignment="Center" VerticalAlignment="Center">
 
-                                <StackPanel Visibility="{Binding HasRace, Converter={StaticResource BoolToVisibility}}" Margin="0,12,0,0">
-                                    <DockPanel>
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding RaceText}" Style="{StaticResource TexteDiscret}" FontSize="13.5"/>
-                                        <TextBlock Text="Course du jour" FontSize="14.5" FontWeight="Bold" Foreground="#F5FAFE"/>
-                                    </DockPanel>
+                        <!-- Chronomètre -->
+                        <TextBlock Text="{Binding FormattedTime}" FontSize="32" FontWeight="ExtraBold" Foreground="White"
+                                   HorizontalAlignment="Center" Margin="0,0,0,25" Typography.NumeralAlignment="Tabular"/>
 
-                                    <!-- Positions calculées par le ViewModel (RaceWidth) pour une barre de 500 px -->
-                                    <Grid Width="500" Height="22" Margin="0,14,0,12" HorizontalAlignment="Left">
-                                        <Border Height="7" CornerRadius="3.5" Background="#0E202C"/>
-                                        <Canvas>
-                                            <Border Canvas.Top="7.5" Height="7" CornerRadius="3.5" Background="#5AA6F8" Width="{Binding PlayerPosition, Mode=OneWay}"/>
-                                        </Canvas>
-                                        <ItemsControl ItemsSource="{Binding RaceMarkers}" Focusable="False">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <Canvas/>
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemContainerStyle>
-                                                <Style TargetType="ContentPresenter">
-                                                    <Setter Property="Canvas.Left" Value="{Binding Left}"/>
-                                                </Style>
-                                            </ItemsControl.ItemContainerStyle>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border x:Name="Pastille" Width="22" Height="22" CornerRadius="11" Background="#5F7A91">
-                                                        <TextBlock x:Name="Rang" Text="{Binding Rank}" FontSize="11.5" FontWeight="Bold" Foreground="#0B1A1F"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Border>
-                                                    <DataTemplate.Triggers>
-                                                        <DataTrigger Binding="{Binding Rank}" Value="1">
-                                                            <Setter TargetName="Pastille" Property="Background" Value="#F5B73C"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Rank}" Value="2">
-                                                            <Setter TargetName="Pastille" Property="Background" Value="#C3D0D9"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Rank}" Value="3">
-                                                            <Setter TargetName="Pastille" Property="Background" Value="#D79A6E"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Rank}" Value="4">
-                                                            <Setter TargetName="Rang" Property="Foreground" Value="#F5FAFE"/>
-                                                        </DataTrigger>
-                                                    </DataTemplate.Triggers>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                        <!-- Moi -->
-                                        <Canvas>
-                                            <Ellipse Canvas.Left="{Binding PlayerPosition, Mode=OneWay}" Width="22" Height="22" Fill="#F5FAFE" Stroke="#3B79BE" StrokeThickness="4"/>
-                                        </Canvas>
-                                    </Grid>
+                        <!-- Boutons des fonctionnalités -->
+                        <UniformGrid Columns="4" Margin="0,0,0,25">
+                            <Button Click="ResetGrid_Button_Click" Style="{StaticResource CircularButtonStyle}" Background="LightCoral"
+                                    ToolTip="Réinitialiser la grille">
+                                <materialDesign:PackIcon Kind="Undo" Width="22" Height="22" Foreground="DarkRed"/>
+                            </Button>
+                            <Button Click="EraseCell_Button_Click" Style="{StaticResource CircularButtonStyle}" Background="Gold"
+                                    ToolTip="Effacer la case">
+                                <materialDesign:PackIcon Kind="Eraser" Width="22" Height="22" Foreground="DarkOrange"/>
+                            </Button>
+                            <Button Click="SwitchNoteMode_Click" Background="LightBlue" ToolTip="Mode notes (N)">
+                                <Button.Style>
+                                    <!-- Cerclé tant que le mode notes est actif -->
+                                    <Style TargetType="Button" BasedOn="{StaticResource CircularButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsNoteMode}" Value="True">
+                                                <Setter Property="BorderBrush" Value="White"/>
+                                                <Setter Property="BorderThickness" Value="3"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <materialDesign:PackIcon Kind="Pencil" Width="22" Height="22" Foreground="Blue"/>
+                            </Button>
+                            <!-- Indices réservés à l'entraînement : en défi classé, ils fausseraient le classement -->
+                            <Button Click="GiveCellAnswer_Click" Style="{StaticResource CircularButtonStyle}" Background="LightGreen"
+                                    IsEnabled="{Binding IsCasual}" ToolTip="Indice (entraînement seulement)" ToolTipService.ShowOnDisabled="True">
+                                <materialDesign:PackIcon Kind="LightbulbOutline" Width="22" Height="22" Foreground="DarkOliveGreen"/>
+                            </Button>
+                        </UniformGrid>
 
-                                    <TextBlock Style="{StaticResource TexteDiscret}" Text="Les pastilles montrent les 4 meilleurs temps du jour, seuls rangs qui rapportent des points."/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
+                        <!-- Clavier -->
+                        <ItemsControl ItemsSource="{Binding NumberKeys}" Focusable="False" Margin="0,0,0,25">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="3" Columns="3"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Number}" Style="{StaticResource NumberButtonStyle}" Click="Number_Click" Focusable="False"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                        <!-- ===== Pavé numérique et outils : remplacés par les duels une fois la grille terminée ===== -->
-                        <Border Margin="0,16,0,0" Padding="20">
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource Carte}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsFinished}" Value="True">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <StackPanel>
-                                <ItemsControl ItemsSource="{Binding NumberKeys}" Focusable="False">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <UniformGrid Columns="3"/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Button x:Name="ToucheChiffre" Style="{StaticResource Touche}" Height="60" Click="Number_Click" Focusable="False"
-                                                    AutomationProperties.Name="{Binding Number}">
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Number}" FontSize="23" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                                    <TextBlock Text="{Binding Remaining}" FontSize="11.5" FontWeight="SemiBold" Foreground="#A9BACA" HorizontalAlignment="Center"
-                                                               Margin="0,-2,0,0" ToolTip="Restants à placer"/>
-                                                </StackPanel>
-                                            </Button>
-                                            <DataTemplate.Triggers>
-                                                <!-- Chiffre entièrement placé -->
-                                                <DataTrigger Binding="{Binding Remaining}" Value="0">
-                                                    <Setter TargetName="ToucheChiffre" Property="Opacity" Value="0.4"/>
-                                                </DataTrigger>
-                                            </DataTemplate.Triggers>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                        <!-- Confirmation -->
+                        <Button Content="Confirmer" Click="ConfirmGrid_Button_Click" IsEnabled="{Binding CanConfirm}"
+                                Style="{StaticResource ConfirmButtonStyle}" Height="50" FontSize="15"/>
 
-                                <UniformGrid Columns="2" Margin="0,8,0,0">
-                                    <Button Click="SwitchNoteMode_Click">
-                                        <Button.Style>
-                                            <!-- Surligné tant que le mode notes est actif -->
-                                            <Style TargetType="Button" BasedOn="{StaticResource Touche}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsNoteMode}" Value="True">
-                                                        <Setter Property="Background" Value="#24486B"/>
-                                                        <Setter Property="BorderBrush" Value="#5AA6F8"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="PencilOutline" Width="17" Height="17" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                                            <TextBlock Text="Notes"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button Click="EraseCell_Button_Click" Style="{StaticResource Touche}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="BackspaceOutline" Width="17" Height="17" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                                            <TextBlock Text="Effacer"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <!-- Indices réservés à l'entraînement : en défi classé, ils fausseraient le classement -->
-                                    <Button Click="GiveCellAnswer_Click" Style="{StaticResource Touche}" IsEnabled="{Binding IsCasual}"
-                                            ToolTip="Révèle la case sélectionnée (entraînement seulement)" ToolTipService.ShowOnDisabled="True">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="LightbulbOutline" Width="17" Height="17" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                                            <TextBlock Text="Indice"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button Click="ResetGrid_Button_Click" Style="{StaticResource Touche}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="Undo" Width="17" Height="17" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                                            <TextBlock Text="Réinitialiser"/>
-                                        </StackPanel>
-                                    </Button>
-                                </UniformGrid>
-
-                                <Button Content="Confirmer la grille" Click="ConfirmGrid_Button_Click" IsEnabled="{Binding CanConfirm}"
-                                        Style="{StaticResource BoutonPrincipal}" Height="50" Margin="4,12,4,0"/>
-
-                                <TextBlock Text="Clavier : chiffres 1–9, flèches, Retour arrière, N (notes)." Style="{StaticResource TexteDiscret}" FontSize="12.5"
-                                           Margin="4,14,4,0"/>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- ===== Grille terminée ===== -->
-                        <Border Style="{StaticResource Carte}" Margin="0,16,0,0" Background="#1D2D33" BorderBrush="#B8913A"
-                                Visibility="{Binding IsFinished, Converter={StaticResource BoolToVisibility}}">
-                            <StackPanel>
-                                <TextBlock Text="Grille terminée !" Style="{StaticResource TitreCarte}" FontSize="22"/>
-                                <TextBlock Text="Une nouvelle grille vous attend demain." Style="{StaticResource TexteDiscret}" FontSize="14" Margin="0,3,0,0"/>
-
-                                <!-- Duel : défier un collègue -->
-                                <StackPanel Visibility="{Binding CanChallenge, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="Défier un collègue" Style="{StaticResource LibelleChamp}"/>
-                                    <ComboBox Style="{StaticResource ListeChamp}" Tag="Choisissez un collègue" DisplayMemberPath="Label"
-                                              ItemsSource="{Binding Colleagues}" SelectedItem="{Binding SelectedColleague}"
-                                              AutomationProperties.Name="Collègue à défier"/>
-                                    <Button Content="Bats mon temps !" Command="{Binding ChallengeCommand}" Style="{StaticResource BoutonPrincipal}"
-                                            Height="50" Margin="0,12,0,0"/>
-                                    <TextBlock Text="{Binding DuelMessage}" Style="{StaticResource TexteDiscret}" Margin="0,10,0,0"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
+                        <!-- Duel : défier un collègue -->
+                        <StackPanel Margin="0,25,0,0" Visibility="{Binding CanChallenge, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="Défier un collègue" Foreground="White" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <ComboBox ItemsSource="{Binding Colleagues}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedColleague}"/>
+                            <Button Content="Bats mon temps !" Command="{Binding ChallengeCommand}" Background="#F5B83D" Padding="8" Margin="0,8,0,0"/>
+                            <TextBlock Text="{Binding DuelMessage}" Foreground="#C8D2DC" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
 
